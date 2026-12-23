@@ -16,6 +16,16 @@ Before running a template, check the Gradle wrapper, installed Java compiler and
 
 Use SYS-02 through SYS-05 to check official releases and run a small compatibility probe. Build, launch simulation, record and replay a log, inspect packaging and repeat the clean build offline. **Exit when** the team can reproduce the selected desktop stack, explain rejected combinations and identify exactly which target checks remain open. Record versions and results.
 
+### If Gradle or Java fails before compilation
+
+Run these checks from the **robot project**. Open `build.gradle` for the required Java version and `gradle/wrapper/gradle-wrapper.properties` for the distribution URL. The alpha 7 example uses JDK 25 and Gradle 9.4.1. Follow your selected template when its versions differ.
+
+1. Run `java -version`, `javac -version` and `./gradlew --version` (Windows PowerShell uses `.\gradlew.bat --version`). A missing `javac` means the compiler is unavailable on your path. Select the full matching JDK from the WPILib installation or a trusted JDK distributor. Set `JAVA_HOME` to its root and put its `bin` first on PATH. Match the IDE's Gradle JVM. Reopen the terminal and verify both launcher and daemon versions.
+2. If the wrapper cannot download Gradle, check the exact distribution URL and its redirects from the same network. A browser or curl can succeed while Java fails. On a network requiring a proxy, use the [Gradle proxy settings](https://docs.gradle.org/current/userguide/networking.html) in the **user's** Gradle home. Set both HTTP and HTTPS proxy hosts and ports as appropriate. Use the approved Java trust store for certificate errors. Never disable certificate checks or commit private network settings.
+3. Retry the wrapper with a fresh writable Gradle home containing any required network settings. Check the distribution against the [published checksum](https://gradle.org/release-checksums/). Keep the project wrapper and pinned versions. Run `./gradlew clean build` and then `./gradlew --offline clean build` using the same warmed cache. Inspect test results. A successful wrapper launch proves only that Gradle starts.
+
+If the next error names a plugin, a vendor library or a compiler task, record that specific dependency or task. Keep the first error and rerun log. If Spotless reports a P2 cache lock during parallel builds, let the first build finish and rerun sequentially. Never downgrade a project just to silence a toolchain error.
+
 ## M1 — Create the project and configuration
 
 With a working desktop stack, create or adapt the WPILib project. Identify where controller inputs enter, where Drive decides, and where the device adapter sends outputs. Sketch that path using actual class names. Keep real devices closed in simulation and replay.
