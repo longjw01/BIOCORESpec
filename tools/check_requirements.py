@@ -7,6 +7,8 @@ import sys
 root = Path(__file__).resolve().parents[1]
 readme = root / "README.md"
 spec = root / re.search(r'\((2027-SystemCore-Foundation-v[\d.]+\.md)\)', readme.read_text(encoding="utf-8"))[1]
+if list(root.rglob("2027-SystemCore-Foundation-v*.md")) != [spec]:
+    sys.exit(f"Keep only {spec.name} in the repository. Earlier releases belong in Git history.")
 documents = [spec, readme, root / "AGENTS.md", *sorted((root / "docs").rglob("*.md"))]
 definitions = Counter(re.findall(
     r"^(?:\*\*|### Release checkpoint • )([A-Z]+-\d{2})\b",
