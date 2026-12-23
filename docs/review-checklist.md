@@ -37,6 +37,7 @@ For each review apply the relevant checks below. At the integrated audit cover a
 | Challenge | Evidence to seek |
 |---|---|
 | Compliance and functionality | Trace each applicable ID to code and evidence. Would an always-neutral robot pass? Check positive output and recovery. |
+| Driving and replay | Test every D-pad exit and ordinary stick release. Check SAFE-03 boundaries and reject stale stage files. Compare drive decisions under OBS-07 and separately test the actual scheduler under TEST-01. |
 | FRC engineering and safety | Verify scheduler ordering, vendor compatibility, device ownership and limits. Distinguish sag, limiting and a real trip. Look for double-counted loads and unnecessary performance caps. Challenge stale demand, retained writes, missing configuration and loss of feedback. |
 | Robot documentation (M6, DOC-01) | From the robot README, find all four guides and records. Render all eight [views](coding-guidelines.md#show-how-the-robot-works). Compare arrows, source links, log keys, healthy behavior and recovery steps with the tested revision. |
 | Handoff (M7, TEST-04) | Before showing the reader any answers, run the [blind cases and offline pit check](coding-guidelines.md#test-the-guides-on-desktop). Require six unaided passes and a safe offline stop decision from the one or two printed pages. Record failures and fresh retests. Track the actual student exercise separately. |

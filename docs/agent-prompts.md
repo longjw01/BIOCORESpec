@@ -10,6 +10,10 @@ the entire selected robot specification, coding guidelines, implementation
 workflow and review checklist. Verify the source and inspect the workspace.
 Preserve existing work. In an empty project start with SYS-01 and SYS-05.
 
+Read the student drive overview. Keep SAFE-03 defaults desktop-only.
+Keep Full locked. Replay drive decisions under OBS-07 and test real
+scheduling separately.
+
 Implement the complete DEV drivetrain software through M0–M7. Build a
 requirements map first. Start CFG-04 with only the unresolved questions
 that matter now. Persist partial answers. Unknowns stay unknown. Continue

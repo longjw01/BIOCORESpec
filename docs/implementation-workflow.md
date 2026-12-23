@@ -30,9 +30,9 @@ If the next error names a plugin, a vendor library or a compiler task, record th
 
 ## M1 — Create the project and configuration
 
-With a working desktop stack, create or adapt the WPILib project. Identify where controller inputs enter, where Drive decides, and where the device adapter sends outputs. Sketch that path using actual class names. Keep real devices closed in simulation and replay.
+Use the UNREVIEWED defaults in SAFE-03 for desktop fixtures only. Test rejection of incomplete real profiles and missing CFG-12 stage files. With a working desktop stack, create or adapt the WPILib project. Identify where controller inputs enter, where Drive decides, and where the device adapter sends outputs. Sketch that path using actual class names. Keep real devices closed in simulation and replay.
 
-Implement the DEV profile, validation, generated status report and packaging checks in CFG-01 through CFG-11. **Exit when** an incomplete DEV profile builds and reports missing fields safely, a mismatched package fails closed, and tests prove that zero, false and unknown remain distinct. Show that the packaged program starts from an empty working directory.
+Implement the DEV profile, validation, generated status report and packaging checks in CFG-01 through CFG-12. **Exit when** an incomplete DEV profile builds and reports missing fields safely, a mismatched package fails closed, and tests prove that zero, false and unknown remain distinct. Show that the packaged program starts from an empty working directory.
 
 ## M2 — Prove one desktop control path
 
@@ -44,7 +44,7 @@ Run the [DRV-04 example](coding-guidelines.md#example-acceptance-sequence-for-sy
 
 Extend the reviewed example to all four corners. Implement §4, including heading reference, speed selection, ramping, precision, directional pad and wheel lock. Connect the real adapter behind configuration and permission checks. Leave real motion inhibited without the required evidence.
 
-**Exit when** automated checks demonstrate correct corner order, signs and units, field-relative commands at several headings, simultaneous inputs, combined translation and rotation limits, and ordinary stick release. Verify the ramp to zero drive with active azimuth hold. Separately test inhibition from nonzero demand. It bypasses the ramp and requests neutral on both drive and steering.
+**Exit when** automated checks demonstrate correct corner order, signs and units, field-relative commands at several headings, simultaneous inputs, combined translation and rotation limits, and ordinary stick release. Verify the ramp to zero drive with active azimuth hold. Verify D-pad ramp and immediate two-axis neutral on release. Separately test inhibition from nonzero demand. It bypasses the ramp and requests neutral on both drive and steering.
 
 **Test beyond the fake adapter.** Use a desktop-only, complete in-memory test fixture shaped like DEV isolated from the real profile and SIM. Exercise the production request conversion and stop path using supported vendor simulation or a recorder at the final vendor call. Never package synthetic data or open real hardware. Check units, signs, control mode and device mapping where observable. Show a valid request reaches that boundary and inhibition replaces it with the reviewed SAFE-07 action. Returning early or sending Idle alone must fail. If the installed API cannot be exercised, mark that coverage blocked. Flag physical direction checks for commissioning.
 
@@ -56,7 +56,7 @@ Implement PWR-01 through PWR-03 and the DEV portions of PWR-04 and PWR-06. Compa
 
 ## M5 — Complete simulation, logging, replay and diagnostics
 
-Run the integrated controls and faults against the §6 simulation. Compare estimated motion with independent simulated motion. Save an AdvantageKit log from startup through driving, interruption and recovery. Replay it without live controls or device writes.
+Run the integrated controls and faults against the §6 simulation. Compare estimated motion with independent simulated motion. Save an AdvantageKit log from the first disabled drive evaluation through driving, interruption and recovery. Replay it without live controls or device writes.
 
 **Exit when** the replay matches TEST-01, a missing cycle is detected, the driver can identify a failed corner from the displayed reason, and desktop tests cover unavailable logging and disconnected viewers. Link the log, comparison and telemetry guide. Separate desktop timing results from target measurements.
 

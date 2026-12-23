@@ -4,7 +4,7 @@ BIOCORESpec is Team 4564’s plan for building and testing the Java software tha
 
 **This repository contains the design and instructions.** The Java code, wiring assignments, measurements and test results belong in a separate robot project.
 
-[Read the robot specification](2027-SystemCore-Foundation-v1.9.md) · [Set up a project](#start-in-five-minutes) · [Agent instructions](#agent-instructions)
+[How the robot drives](docs/how-the-robot-drives.md) · [Read the robot specification](2027-SystemCore-Foundation-v1.9.md) · [Set up a project](#start-in-five-minutes) · [Agent instructions](#agent-instructions)
 
 ## What we’re building
 

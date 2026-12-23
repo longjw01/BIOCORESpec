@@ -110,7 +110,7 @@ At the Beta 1 review the matrix lacked matching Phoenix 6, AdvantageKit and REVL
 
 ## 3. Per-chassis worksheet — DEV
 
-**HW-01** New modules of the same specification as Vector. Four Kraken X60 drive motors with integrated Talon FX, four Kraken X44 steering motors with integrated Talon FX, four CTRE CANcoders, new Pigeon, REV PDH and planned Phoenix Pro licenses. [SDS MK5n](https://www.swervedrivespecialties.com/products/mk5n-swerve-module) is the reference module. The team confirmed the motor and encoder choices. Verify installed gearing and device identity during discovery.
+**HW-01** Four new swerve modules. Four Kraken X60 drive motors with integrated Talon FX, four Kraken X44 steering motors with integrated Talon FX, four CTRE CANcoders, new Pigeon, REV PDH and planned Phoenix Pro licenses. [SDS MK5n](https://www.swervedrivespecialties.com/products/mk5n-swerve-module) is the reference module. The team confirmed the motor and encoder choices. Verify installed gearing and device identity during discovery.
 
 | Identity | Installed value |
 |---|---|

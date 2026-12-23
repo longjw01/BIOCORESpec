@@ -1,5 +1,7 @@
 # Maintaining BIOCORESpec
 
+Keep the design self-contained. Describe hardware and examples directly so readers never need another team project.
+
 Keep robot code, device assignments, logs and commissioning records in the separate implementation project.
 
 1. Read the [README](README.md) and affected documents. The [spec](2027-SystemCore-Foundation-v1.9.md) controls behavior, architecture, limits and hardware acceptance. [Guidelines](docs/coding-guidelines.md) govern code and teaching, [workflow](docs/implementation-workflow.md) governs progress and [checklist](docs/review-checklist.md) governs review. [Prompts](docs/agent-prompts.md) select a task. A shorter instruction never silently changes a requirement.

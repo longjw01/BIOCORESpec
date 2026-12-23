@@ -127,7 +127,7 @@ if (packetNumber == lastPacketNumber) {
 
 This helper only determines whether a sample is new. The caller must still check signal age, connection and safe output every cycle. Returning from the entire drive loop here could leave a previous request active.
 
-**Example of a physical reason worth preserving.** Vector briefly reversed its feeder before feeding forward because the team had seen game pieces jam. Put that reason beside the sequence. A comment that merely says “reverse motor” makes the step look disposable. The feeder behavior belongs to Vector only.
+**Example of a physical reason worth preserving.** Explain beside the rearm check why holding the stick through a controller reconnect must never restart the robot. Link the test that proves the driver has to release it first.
 
 **Review each explanation against the code.** If a comment says “the motor stopped” when the code only sent a request, fix it. If a paragraph is needed to decode three nested conditions, simplify the conditions first. Avoid comment quotas, line-by-line narration, stale TODOs and repeating constants that will drift.
 
@@ -156,9 +156,9 @@ The following checks are mandatory for changes to drive behavior.
 - The default command requests teleop drive. During neutral qualification it supplies fresh zero intent. Waiting for neutral must allow the timer to progress. Missing heartbeats, stale packets and held controls must never qualify as fresh neutral.
 - Evaluate the final output gate every cycle, including interruption and absent-command cycles. Discard old demand and replace retained requests on inhibition. Ordinary stick release, X-lock and fault neutral have different steering behavior. Test each separately.
 - Use the specified recovery for each cause. A heading discontinuity needs DRV-10 recovery. A missing dashboard or lost power-distribution telemetry alone must leave healthy manual drive available. Never add a universal reset button.
-- Keep drive state, disabled selection and optional trial authorization separate. Driver rearm must never extend a trial deadline. Agent-generated configuration or a successful build cannot authorize a physical trial.
+- Keep disabled speed selection separate from drive arming. Enforce the reviewed CFG-12 stage file. A successful build cannot authorize motion.
 
-Follow OBS-01 through OBS-07. Keep control independent of storage and viewers. Replay must recompute decisions from original inputs starting at boot. Compare against recorded outputs. A log with missing cycles cannot establish equivalence. Simulation must model sensor response independently from commanded motion (SIM-01 and SIM-02).
+Follow OBS-01 through OBS-07. Keep control independent of storage and viewers. Replay must recompute decisions from recorded inputs starting at the OBS-07 drive boundary. Compare against recorded outputs. A log with missing cycles cannot establish equivalence. Simulation must model sensor response independently from commanded motion (SIM-01 and SIM-02).
 
 ## 6. Require independent simplicity and readability reviews
 
@@ -277,7 +277,7 @@ Apply the checks relevant to the change.
 
 ---
 
-### Lessons from VectorSpec
+### Common mistakes and how to catch them
 
 | What made changes hard | Prevention | Check |
 |---|---|---|
@@ -287,6 +287,3 @@ Apply the checks relevant to the change.
 | Comments needed a late project-wide rewrite | Explain physical reasons alongside new code | Have a fresh reader predict behavior before scaling |
 | Broad test wrappers hid individual failure cases | Map named scenarios before refactoring | Preserve historical cases and compare outputs |
 | Mock success could conceal unverified calibration | Keep physical evidence separate | Show what remains blocked in the handoff |
-
-
-The [original VectorSpec guidelines](https://github.com/longjw01/VectorSpec/blob/main/docs/coding-guidelines.md) already called for plain Java and teaching comments. The [simplification review](https://github.com/longjw01/VectorSpec/blob/main/SIMPLIFICATION_REVIEW.md) identified repeated decisions and difficult paths through intermediate objects. The [reader exercises](https://github.com/longjw01/VectorSpec/blob/main/verification/simplification-final-readers.md) document the limits of model-only evaluation. The [comment inventory](https://github.com/longjw01/VectorSpec/blob/main/verification/pretrial/comment-inventory.md) shows the breadth of the later comment sweep. This guide moves those checks into the first implementation and subsequent changes.
