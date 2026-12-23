@@ -4,7 +4,7 @@ BIOCORESpec is Team 4564’s plan for building and testing the Java software tha
 
 **This repository contains the design and instructions.** The Java code, wiring assignments, measurements and test results belong in a separate robot project.
 
-[How the robot drives](docs/how-the-robot-drives.md) · [Read the robot specification](2027-SystemCore-Foundation-v2.0.md) · [Set up a project](#start-on-windows-with-vs-code) · [Agent instructions](#agent-instructions)
+[How the robot drives](docs/how-the-robot-drives.md) · [Read the robot specification](2027-SystemCore-Foundation-v2.1.md) · [Windows setup](#start-on-windows-with-vs-code) · [First drive](#first-successful-drive) · [Agent instructions](#agent-instructions)
 
 **Working on the chassis?** [How to measure and calibrate](docs/measurement-guide.md) · [Fillable one-page worksheet](docs/drive-worksheet.pdf) · [Markdown worksheet](docs/drive-worksheet.md)
 
@@ -24,7 +24,7 @@ Start with the **Foundation** for a working desktop drive. Choose **Practice** w
 
 | If you want to… | Start here |
 |---|---|
-| Understand the controls or how the robot handles a fault | [Robot specification v2.0](2027-SystemCore-Foundation-v2.0.md), sections 4–6 |
+| Understand the controls or how the robot handles a fault | [Robot specification v2.1](2027-SystemCore-Foundation-v2.1.md), sections 4–6 |
 | Measure the chassis or plan the wiring | [Measurement guide](docs/measurement-guide.md) and [worksheet](docs/drive-worksheet.md) |
 | Document the robot for students and pit crew | [Robot README diagrams, debugging and pit guides](docs/coding-guidelines.md#8-leave-the-next-student-a-usable-project) |
 | Write or test robot code | [Implementation workflow](docs/implementation-workflow.md) and [coding guidelines](docs/coding-guidelines.md) |
@@ -33,39 +33,55 @@ Start with the **Foundation** for a working desktop drive. Choose **Practice** w
 
 ## Start on Windows with VS Code
 
-You can start before the chassis is assembled. Leave measurements and wiring blank and use simulated values for desktop tests.
+For a new project, install the tools, create and build the Java project, then copy the design. **Already have a robot project?** Open its root, keep its pinned versions and go to [Check the project](#check-the-project). If it already contains the design, [verify the copy](#verify-the-copy).
 
-Install [Git for Windows](https://git-scm.com/download/win) and use the team's WPILib installation of VS Code for robot development. For the setup below you only need Git and Windows PowerShell 5.1 or PowerShell 7.
+### What to install
 
-### 1. Open the robot folder
+**Desktop starting point · checked December 23, 2026.** Use this combination for a new development project while the [SystemCore matrix](https://github.com/wpilibsuite/SystemcoreTesting) lacks a joint Beta 1 stack. An Alpha 7 sample built with both libraries on Linux using cached dependencies. Windows simulation and the robot still need separate checks. Never change a controller image to follow this table.
 
-In VS Code, choose **File → Open Folder**. Open the folder containing the robot's `gradlew.bat`, or create an empty folder for a new robot project. Keep BIOCORESpec in a separate folder alongside it.
+| Tool | Version and instructions |
+|---|---|
+| [Git for Windows](https://git-scm.com/download/win) | Install the current Windows release. Use Windows PowerShell 5.1 or PowerShell 7. |
+| [WPILib installer](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-7) | **2027.0.0-alpha-7** on 64-bit Windows 11. Choose the matching Windows download in the release notes, mount the ISO and run the installer. Include the supplied VS Code and Java tools. Open that WPILib VS Code. |
+| Java and Gradle | JDK **25**, GradleRIO **2027.0.0-alpha-7**, Gradle **9.4.1** via the project wrapper. No global Gradle install. |
+| [Phoenix 6](https://raw.githubusercontent.com/wpilibsuite/vendor-json-repo/main/2027_alpha7/Phoenix6-26.70.0-alpha-2.json) and [AdvantageKit](https://github.com/Mechanical-Advantage/AdvantageKit/releases/download/v27.0.0-alpha-7/AdvantageKit.json) | **26.70.0-alpha-2** and **27.0.0-alpha-7** respectively. Add these to the robot project after the starter build. |
+| [AdvantageScope](https://github.com/Mechanical-Advantage/AdvantageScope/releases/tag/v27.0.0-beta-1) | **27.0.0-beta-1** for inspecting logs. Check compatibility at M0. The first drive uses the simulation window. |
+| [Phoenix Tuner X Preview](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/CTR-Phoenix.md) | For hardware later. Match the tool and firmware to the selected Phoenix release. No devices or Driver Station install needed for desktop SIM. |
 
-```text
-C:\FRC\
-    BIOCORESpec\     ← the design
-    PracticeRobot\   ← open this folder in VS Code
-```
+### 1. Create the Java project
 
-Choose **Terminal → New Terminal**. If the prompt doesn't start with `PS`, use the dropdown next to **+** to open **PowerShell**. Check the folder and tools.
+1. In VS Code open **Terminal → New Terminal** and select **PowerShell**. From a parent folder such as `C:\FRC`, run the commands below. Skip cloning if the team already supplied BIOCORESpec here.
+
+   ```powershell
+   git --version
+   git clone https://github.com/longjw01/BIOCORESpec.git
+   ```
+
+2. Press **Ctrl+Shift+P** → **WPILib: Create a new project**. Choose the Java **Commands v2** template for SystemCore, team **4564**, project name **PracticeRobot**. Choose the parent folder and have the wizard create the project folder once.
+3. Use **File → Open Folder** on `C:\FRC\PracticeRobot`. Open a fresh PowerShell terminal there. Keep `BIOCORESpec` and `PracticeRobot` side by side.
+
+### Check the project
+
+Run each command separately. Stop on an error and use [Java and Gradle troubleshooting](docs/implementation-workflow.md#if-gradle-or-java-fails-before-compilation).
 
 ```powershell
 Get-Location
-git --version
+Get-Item .\gradlew.bat, .\build.gradle
+Get-Content .\.wpilib\wpilib_preferences.json
+.\gradlew.bat --version
+.\gradlew.bat clean build
 ```
 
-If `docs\biocore` already exists in the robot project, skip the copy and go to **Verify the copy**. Keep the team's existing revision.
+Confirm the project root, team 4564 and **BUILD SUCCESSFUL**. Check the launcher and daemon JVMs against Java 25 for new projects or the verified pins for an existing project. An empty starter can report `test NO-SOURCE`. That means no tests ran. If a tool is missing, check the WPILib installation and reopen its VS Code.
+
+**New project only.** Press **Ctrl+Shift+P** and use **WPILib: Manage Vendor Libraries → Install new libraries (online)** for each linked JSON URL in the table. Check the versions in `vendordeps`, keep Commands v2, then rerun `.\gradlew.bat clean build`. The agent or programmer completes the [AdvantageKit setup at M0](docs/implementation-workflow.md#m0--understand-the-requirements-and-check-compatibility). A successful build alone won't make a robot move.
 
 ### 2. Copy the reviewed design once
 
 <details>
-<summary>Show the PowerShell setup commands for a new project</summary>
+<summary>Show the PowerShell commands for the first copy</summary>
 
-If you don't already have the neighboring BIOCORESpec folder, run this from the **robot folder**.
-
-```powershell
-git clone https://github.com/longjw01/BIOCORESpec.git ../BIOCORESpec
-```
+Run these commands in the robot project root. If an existing robot project has no neighboring `..\BIOCORESpec` folder, first run `git clone https://github.com/longjw01/BIOCORESpec.git ../BIOCORESpec` here.
 
 Check which commit you are about to copy. Use the commit reviewed by the team. If the team gave you a specific commit ID, replace `HEAD` below with that ID. Stop if Git reports an error or the commit is wrong.
 
@@ -80,11 +96,14 @@ Once the commit matches, paste this whole block into the **same PowerShell termi
 & {
     $ErrorActionPreference = 'Stop'
     if (-not $revision -or $revision -notmatch '^[0-9a-f]{40}$') { throw 'Check the source commit first.' }
+    foreach ($file in 'gradlew.bat', 'build.gradle', '.wpilib\wpilib_preferences.json') {
+        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Open the robot project root first. Missing $file" }
+    }
     $dest = 'docs\biocore'
     if (Test-Path -LiteralPath $dest) { throw 'Bundle already exists. Verify it below.' }
     $archive = Join-Path ([System.IO.Path]::GetTempPath()) "biocore-$(New-Guid).zip"
     try {
-        git -C ../BIOCORESpec archive --format=zip "--output=$archive" $revision README.md 2027-SystemCore-Foundation-v2.0.md docs
+        git -C ../BIOCORESpec archive --format=zip "--output=$archive" $revision README.md 2027-SystemCore-Foundation-v2.1.md docs
         if ($LASTEXITCODE -ne 0) { throw 'Could not read the design from that commit.' }
         New-Item -ItemType Directory -Path $dest | Out-Null
         Expand-Archive -LiteralPath $archive -DestinationPath $dest
@@ -107,23 +126,23 @@ Test-Path .\docs\biocore\docs\agent-prompts.md
 
 Look for the full team commit ID, `README.md`, the selected spec, the `docs` folder and a final `True`. If anything is missing, restore the bundle from the recorded commit before continuing. For a deliberate upgrade, use prompt 4. Keep the bundle in the robot project's version control.
 
-### 3. Start development
+### 3. Build the first drive
 
-Using a coding agent? Go to [Agent instructions](#agent-instructions). Otherwise, begin with [M0 in the implementation workflow](docs/implementation-workflow.md#m0--understand-the-requirements-and-check-compatibility).
+In the **robot project**, use [agent prompt 3](docs/agent-prompts.md#3-first-desktop-demonstration) for the shortest demonstration or follow [M0 through M2](docs/implementation-workflow.md#m0--understand-the-requirements-and-check-compatibility) yourself. Prompt 1 continues through the Foundation. The Java starter and the copied design do not yet contain drive code.
 
-**Starting from an empty folder?** In WPILib VS Code, press **Ctrl+Shift+P** and choose **WPILib: Create a new project**. Select the Java command-based template for team **4564**. Use a separate folder for the M0 compatibility test so the wizard leaves your robot project untouched. At M1, keep `docs\biocore` beside the generated project files in the folder containing `gradlew.bat` and `build.gradle`.
+### First successful drive
 
-Once the Java project exists, open its root in VS Code. In PowerShell, run each command separately and stop at the first error.
+**After M2 is implemented**, try this desktop exercise with no robot connected.
 
-```powershell
-.\gradlew.bat --version
-.\gradlew.bat clean build
-.\gradlew.bat test
-```
+1. In the robot folder run `.\gradlew.bat test` and inspect the results under `build\reports\tests\test`. Confirm tests actually ran.
+2. Press **Ctrl+Shift+P → WPILib: Simulate Robot Code**. Choose **Sim GUI**, leave **Use Real DriverStation** off and check the program says **SIM**.
+3. In the simulator map an Xbox controller to joystick port **0**, or use the keyboard mapping in the robot project's README. Open the **Drive** view named there. Look for the robot marker, speed and the reason motion is blocked.
+4. With controls released, select **Teleop** and enable simulated control. Wait for **Ready**. Push gently forward, release, then try reverse. The marker should move in opposite directions and slow to a stop on release.
+5. Disable while driving. The drive request must go neutral immediately. Re-enable with the stick held. It must stay blocked until you center, wait for **Ready** and give a new command. Disable and stop the simulation when done.
 
-Check the test report under `build\reports\tests\test\`. To try the simulation once it is configured, press **Ctrl+Shift+P** and choose **WPILib: Simulate Robot Code**. If the WPILib commands are missing, check that the WPILib extension is enabled in this VS Code window.
+**No movement?** Check SIM mode, port 0, enable state and the displayed reason. A missing Drive view means the M2 visualization or its launch settings need checking. [Turning and other controls](docs/how-the-robot-drives.md) come later.
 
-**Before moving hardware**, follow section 7 of the [specification](2027-SystemCore-Foundation-v2.0.md). A successful build or simulation does not authorize driving. The team must test stopping and recovery on a secured chassis before floor tests.
+**Before moving hardware**, follow section 7 of the [specification](2027-SystemCore-Foundation-v2.1.md). A successful build or simulation does not authorize driving. The team must test stopping and recovery on a secured chassis before floor tests.
 
 ## Agent instructions
 

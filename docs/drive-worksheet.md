@@ -1,6 +1,6 @@
 # Drivetrain worksheet
 
-[Fillable PDF](drive-worksheet.pdf) · [How to measure and calibrate](measurement-guide.md) · [Commissioning requirements](../2027-SystemCore-Foundation-v2.0.md#7-acceptance-and-build-sequence)
+[Fillable PDF](drive-worksheet.pdf) · [How to measure and calibrate](measurement-guide.md) · [Commissioning requirements](../2027-SystemCore-Foundation-v2.1.md#7-acceptance-and-build-sequence)
 
 **Skip this for simulation.** Work on a copy in the robot project, outside the pinned design. Use one format. A matching Tuner X export can replace entries it supplies. Leave unknowns blank. Enter actual zeros explicitly.
 

@@ -8,11 +8,14 @@ Follow [setup](../README.md#start-on-windows-with-vs-code) in a separate robot w
 Work in the robot project. Read docs/biocore/REVISION, the bundled README,
 the entire selected robot specification, coding guidelines, implementation
 workflow and review checklist. Verify the source and inspect the workspace.
-Preserve existing work. In an empty project start with SYS-01 and SYS-05.
+Preserve existing work. Verify the generated robot root and starter build before M0.
+Use SYS-01 and SYS-05. Do not create a nested project.
 
 Read the student drive overview. Keep SAFE-03 defaults desktop-only.
 Keep Full locked. Investigate independent stop feasibility at M0.
-Run the complexity review before scaling M2.
+Build SIM-01 interactive driving at M2. Run the README first drive,
+scripted tests and complexity review before scaling. Mark unobserved
+GUI results pending.
 
 Default to Foundation through M4. Only target Practice through M7
 when explicitly requested. Follow the delivery plan and stop at its exit. Build a
@@ -54,6 +57,10 @@ changes, evidence, remaining gaps and physical holds. Desktop only.
 
 ```text
 Read docs/biocore/ and its REVISION. Complete M0–M2 only on desktop.
+Verify the project root and starter build. Add the SIM-01 interactive
+forward and reverse exercise with a visible marker, actual gate, keyboard
+and controller support. Document launch and controls. Run the README
+first drive or mark interactive verification pending if unavailable.
 Show incomplete DEV blocking motion. Use synthetic inputs through the
 real bindings to demonstrate successful SIM drive, interruption, held
 stick rejection and recovery. Show adapter outputs and logged reasons.
