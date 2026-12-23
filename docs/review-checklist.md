@@ -1,0 +1,75 @@
+# Independent review checklist
+
+Use this procedure to decide whether a software milestone is ready. Keep the review record in the pull request or test report. **Software acceptance never authorizes motion.** The [SystemCore specification](../2027-SystemCore-Foundation-v1.7.md) governs commissioning and motion permits.
+
+## When to review
+
+| Required milestone | Reviewer’s main question |
+|---|---|
+| First working desktop example, before repeating the design | Can I trace success, rejection and recovery without guessing which method decides? |
+| New subsystem or control pattern, major change to ownership, safety or recovery | Who can request action, who can stop it and how does the driver learn why? |
+| Integrated handoff before powered checkout or competition reuse | Do interruption, recovery and fault isolation still work across subsystems? |
+
+One review can cover overlapping milestones. Choose a student, mentor or separate coding agent who did **neither the design nor the implementation** of the change. If none is available, record **REVIEW PENDING**. Continue independent work and hold the affected milestone.
+
+At M0 check requirements and tool evidence. At M1 obtain an independent architecture review before scaling the design. At M2 perform the first full reader exercise. During M3–M5 combine overlapping reviews of new behavior. At M6 independently audit every requirement. At M7 check the integrated handoff. Pending review blocks acceptance and copying the affected pattern. The author can still prepare independent work.
+
+## Run the review
+
+```mermaid
+flowchart LR
+    A[Independent review] --> B{All required checks pass?}
+    B -->|No| C[Fix or gather evidence]
+    C --> D[Rerun affected tests]
+    D --> A
+    B -->|Yes| E[Record software acceptance]
+```
+
+- [ ] **Author** identifies the revision, milestone, changed behavior, requirement IDs and test commands. Save the walkthrough until after the reader’s first attempt.
+- [ ] **Reviewer** follows the [reader exercise in §6](coding-guidelines.md#reader-exercise) at the scope specified there. Record the first wrong turn, predictions and any hints before discussing fixes.
+- [ ] Trace a valid request and a blocked one from the binding through the final safety decision to the fake device. From M3 also check production conversion and neutral dispatch beyond that fake. Compare actual output, driver reason and recovery with the requirement. Try interrupting the command while demand is active.
+- [ ] Find repeated decisions, unnecessary forwarding and misleading comments. Ask what failure each added layer prevents. Check the explanation of units, timing and physical effects against the code.
+- [ ] Inspect the [test evidence in §7](coding-guidelines.md#7-test-behavior-and-leave-useful-evidence). Confirm the relevant tests ran on this revision. Identify skipped, cached and failed checks. Keep the first failure and the rerun.
+
+For each review apply the relevant checks below. At the integrated audit cover all of them. For an early design or documentation review, walk the proposed procedure, record what cannot yet be executed and defer device checks to their proper milestone.
+
+| Challenge | Evidence to seek |
+|---|---|
+| Compliance and functionality | Trace each applicable ID to code and evidence. Would an always-neutral robot pass? Check positive output and recovery. |
+| FRC engineering and safety | Verify scheduler ordering, vendor compatibility, device ownership and limits. Challenge stale demand, retained writes, missing configuration and loss of feedback. |
+| Simplicity, readers and comments | Remove a proposed layer mentally. What breaks? Compare explanations with actual timing and physical effects. Distinguish agent feedback from student evidence. |
+| Test quality | Verify the production path, time boundaries, adverse sequences and observed results. Check that the test can detect the defect. |
+| Maintenance and documentation | Locate a calibration, identify invalidated checks and restore a matching build using only the instructions. |
+
+## Resolve findings and decide
+
+Give each finding an ID, severity, affected requirement or document, reproducible evidence, failure scenario, proposed fix, verification method and status. Combine duplicates. Check claims against authoritative sources before editing.
+
+| Severity | Action |
+|---|---|
+| Critical | Unsafe behavior or fundamental failure. Stop affected progression immediately. |
+| High | Wrong behavior, omitted requirement or serious architecture issue. Fix before acceptance. |
+| Medium | Meaningful clarity, maintenance or coverage issue. Fix or document a specific rationale and residual risk accepted by the independent reviewer. |
+| Low | Minor issue. Fix when beneficial. |
+| Suggestion | Optional preference. Compare the cost before adopting. |
+
+After three rounds without convergence, investigate the underlying design or conflicting requirements. Ask for a team decision if needed. Never waive a blocker because a round limit was reached. Avoid reopening resolved findings without new evidence.
+
+
+**Block acceptance** for incorrect behavior, missing required evidence, a safety decision the reader cannot trace, duplicate rules that can disagree, contradictory comments or misleading code that causes a wrong prediction. Record the location, expected and observed result, consequence and a way to reproduce it. Keep equivalent style choices as suggestions.
+
+The author fixes the cause and reruns affected tests. An independent reviewer repeats the affected tasks with the same starting information, checks the fix and looks for regressions. Use a fresh reader if coaching revealed the answer. Repeat until all blockers are closed and required checks pass on the final revision.
+
+Mark **ACCEPTED** only for the reviewed scope. Mark unresolved blockers **CHANGES REQUIRED** and outstanding independent checks **REVIEW PENDING**. Record unperformed checks as **NOT VERIFIED** with a reason. Without a student, software review can proceed while student comprehension remains **NOT VERIFIED**. SystemCore TEST-04 still requires a student for handoff.
+
+## Copy into the review record
+
+| Field | Entry |
+|---|---|
+| Milestone, requirements, revision and date | |
+| Independent reviewer, role and task | |
+| Prediction, first confusion, hints and actual outcome | |
+| Test commands and evidence by unit, integration, simulation, replay and hardware | |
+| Findings, fixes, revised commit and independent recheck | |
+| Student evidence or NOT VERIFIED | |
+| Decision, remaining checks and responsible person | |
