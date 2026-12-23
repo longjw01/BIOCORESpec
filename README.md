@@ -8,7 +8,7 @@ BIOCORESpec is the design and development guide for our SystemCore swerve robot 
 
 ## What we are building
 
-Our development chassis (DEV) starts with four steerable wheels, field-relative driving, adjustable speed, position tracking, power monitoring, diagnostics, simulation and AdvantageKit logging and replay. Field-relative means pushing forward keeps the same direction on the floor as the chassis turns. The plan puts the drivetrain and Pigeon gyro on native CAN 1 and the REV power distribution hub on CAN 0. CAN 2–4 stay reserved. No CANivore. Verify actual installation using spec §3.
+Our development chassis (DEV) starts with four steerable wheels, field-relative driving, adjustable speed, position tracking, power monitoring, diagnostics, simulation and AdvantageKit logging and replay. Field-relative means pushing forward keeps the same direction on the floor as the chassis turns. The power checks cover simultaneous motor loads and brownout recovery. See PWR-01 through PWR-06 before adding mechanisms. The plan puts the drivetrain and Pigeon gyro on native CAN 1 and the REV power distribution hub on CAN 0. CAN 2–4 stay reserved. No CANivore. Verify actual installation using spec §3.
 
 The [VectorSpec review](https://github.com/longjw01/VectorSpec/blob/main/SIMPLIFICATION_REVIEW.md) found the same decisions being worked out in several places. That made it hard to tell which reading or rule caused an action. Here we test one complete example and have a fresh reader explain it before copying the design. Safety checks stay in place.
 
@@ -38,7 +38,7 @@ Run from the robot project root with a clean BIOCORESpec checkout next door. Fir
   revision=$(git -C "$source_dir" rev-parse --verify HEAD)
   mkdir -p docs
   mkdir docs/biocore
-  git -C "$source_dir" archive "$revision" README.md 2027-SystemCore-Foundation-v1.7.md docs |
+  git -C "$source_dir" archive "$revision" README.md 2027-SystemCore-Foundation-v1.8.md docs |
     tar -x -C docs/biocore
   printf '%s\n' "$revision" > docs/biocore/REVISION
 )
@@ -52,7 +52,7 @@ Check that REVISION matches the selected commit and that both `docs/biocore/READ
 
 | Question | Open |
 |---|---|
-| What must the robot do, and what measurements are missing? | [SystemCore v1.7](2027-SystemCore-Foundation-v1.7.md) §§1–3 for setup, §§4–6 for behavior, §7 for acceptance |
+| What must the robot do, and what measurements are missing? | [SystemCore v1.8](2027-SystemCore-Foundation-v1.8.md) §§1–3 for setup, §§4–6 for behavior, §7 for acceptance |
 | How can a sophomore follow the code? | [Coding guidelines](docs/coding-guidelines.md) |
 | Which software work comes next? | [Implementation workflow](docs/implementation-workflow.md) |
 | How do we challenge a design and recheck fixes? | [Independent review checklist](docs/review-checklist.md) |
