@@ -4,7 +4,7 @@
 
 Write for a high-school sophomore who knows variables, loops, conditionals, methods and classes. Assume this is their first season using WPILib. A student should be able to predict what the robot will do, find the line that decides it, and safely change one behavior in simulation.
 
-These are team-wide guidelines. Examples use [SystemCore v1.8](../2027-SystemCore-Foundation-v1.8.md). The selected robot specification governs behavior, safety, architecture and acceptance. Keep project-specific values there and in the approved configuration. If a requirement conflicts with another rule, show the conflict, keep affected motion inhibited and continue independent work. Never quietly change behavior to simplify code.
+These are team-wide guidelines. Examples use [SystemCore v1.9](../2027-SystemCore-Foundation-v1.9.md). The selected robot specification governs behavior, safety, architecture and acceptance. Keep project-specific values there and in the approved configuration. If a requirement conflicts with another rule, show the conflict, keep affected motion inhibited and continue independent work. Never quietly change behavior to simplify code.
 
 **Must** marks a condition for accepting the affected work. **Should** is a preference. Explain exceptions briefly in review. A requirement to keep code understandable never excuses deleting safety checks or hiding failures.
 
@@ -138,7 +138,7 @@ This helper only determines whether a sample is new. The caller must still check
 3. **Plan every exit.** Define ordinary release, interruption, disable, stale demand, partial device failure and recovery. A default command can drive during teleop when the spec permits it. The final output check must still run without a command. A frozen application requires independent stop protection and physical evidence.
 4. **Keep faults local to their dependencies.** A stale steering reading can invalidate the entire drivetrain. A missing viewer alone should leave healthy manual drive available. Preserve every cause, show the driver the most useful action and follow the specified recovery. Never catch and ignore a device error.
 5. **Make diagnosis possible.** Log input, selected owner, target, permission, final request and measured response separately. Mark unavailable feedback unknown. Separate a command acknowledgment from later evidence of actual motion.
-6. **Use existing library responsibilities.** For SystemCore v1.8, Phoenix owns the real pose estimator. AdvantageKit records inputs and decisions. Replay uses the recorded inputs to recompute application decisions. Simulation models physical response independently. Keep real hardware closed in desktop modes.
+6. **Use existing library responsibilities.** For SystemCore v1.9, Phoenix owns the real pose estimator. AdvantageKit records inputs and decisions. Replay uses the recorded inputs to recompute application decisions. Simulation models physical response independently. Keep real hardware closed in desktop modes.
 7. **Keep installation data honest.** Follow the selected profile and configuration interview. Unknown wiring stays unknown. Never borrow another chassis's offsets, manufacture an approval, or make an incomplete real profile appear ready by substituting simulation values.
 
 ### SystemCore implementation checks
@@ -206,12 +206,56 @@ In the **robot implementation repository**, use its checked-in Gradle wrapper an
 
 The robot project's README must help a new student build, simulate and trace one action from input to feedback. Include a short “I want to change…” table with actual file paths. Explain the controls, modes, owner priorities, safety behavior and troubleshooting. Link to the detailed reference material instead of copying it into several documents.
 
-Keep a small control-flow diagram and a state or sequence diagram for the hardest recovery path. Use real class and state names. Add feature diagrams when the feature exists. Keep versioned instructions for configuration, calibration, commissioning, telemetry, log retrieval, rollback and known limitations. Link decisions to their reasoning and tests. Define unfamiliar terms on first use.
+Near the top, link directly to `DEBUGGING.md`, `PIT_GUIDE.md`, `TELEMETRY.md` and `HARDWARE_COMMISSIONING.md` in the robot repository root. Keep versioned instructions for configuration, calibration, commissioning, telemetry, log retrieval, rollback and known limitations. Link decisions to their reasoning and tests. Define unfamiliar terms on first use.
+
+### Show how the robot works
+
+Use GitHub-compatible Mermaid in fenced `mermaid` blocks. Keep the first three diagrams in the robot README. Link directly from that README to the other five views if they need more space. A single diagram may cover two views when both paths stay easy to follow.
+
+| View | What a student should be able to trace |
+|---|---|
+| Architecture | Follow a flowchart from controls through command and subsystem owners to device adapters. Show which parts change in SIM. |
+| One robot cycle | Use a sequence diagram for the nominal 20 ms loop. Show input capture, scheduler, final safety check after the scheduler, dispatch and when feedback becomes available. |
+| Data flow | Follow controller and sensor values through a decision to the motor request. Show where actual measurements return and where to compare requested and measured motion. |
+| Drive | Trace stick axes through deadband, speed selection, ramping and coordinate conversion to the drivetrain request in actual execution order. Mark units, frame and vendor boundaries. |
+| Safety | Use a state or sequence diagram for the hardest recovery. Show the veto, neutral output, what must clear and when a fresh request can move the robot again. |
+| Power | Trace measurements, warning, confirmed trip, protection and recovery. Show what the driver sees and which conditions change output. |
+| AdvantageKit | Follow live inputs into the log and recorded inputs back through decisions during replay. Mark recorded pose, recomputed outputs and the hardware boundary. |
+| Hardware | Map SystemCore native CAN buses and PDH power branches separately to the Pigeon, module controllers, motors and sensors. Link the wiring record. Mark unknown connections pending. |
+
+Give each diagram a plain-English explanation and links to the relevant source files or wiring record. Use real class, method and state names where applicable. Aim for about 15 nodes or fewer per diagram. Split crowded diagrams. Add diagrams for mechanisms, complex states and coordinated actions as those features ship. Update affected diagrams, links and guides in the same pull request. Check rendering in GitHub or a compatible renderer and walk the arrows against code and tests.
+
+### Help a student debug
+
+Organize `DEBUGGING.md` by what the student observes. Give each symptom an obvious entry point. Shared checks can be linked.
+
+- **Starting up** — build fails, deployment fails, robot will not enable, or SIM works but hardware does not.
+- **Driving** — enabled but no motion, slow drive, wrong direction, unexpected spin, one bad module, or drift at rest.
+- **Sensors and power** — incorrect heading or odometry, intermittent CAN, missing PDH data, or brownouts.
+- **Visibility** — dashboard data or logs missing.
+
+For each symptom, give the immediate safe action, then rank likely causes by how common and easy to check they are. Name exact driver messages, indicators, log keys or commands as applicable. Explain healthy values with units or expected behavior. Link the responsible files and methods. Give a correction, a safe verification step and a clear point to stop and ask a mentor. Distinguish missing data from a healthy zero.
+
+Use Mermaid decision trees for branching diagnoses, including enabled but no motion. Show how to separate missing input, rejected demand, inhibited output and missing feedback. Disable and secure the robot before inspection. Isolate power before touching wiring. Never bypass protection or authorize movement from a guide.
+
+### Help the pit crew act quickly
+
+Keep `PIT_GUIDE.md` to one or two printed pages. Write for drivers and pit crew without a laptop full of source code. Include immediate stop conditions, visible symptoms and messages, safe checks in order, what evidence to save and when to call a mentor. Include loss of drive, unexpected motion, CAN or module faults and power trouble. Make critical instructions usable offline without opening links. Point to the longer guide for follow-up. Keep commissioning authority with the team under the spec.
+
+### Test the guides on desktop
+
+At integrated review, have the author or test harness prepare six separate, shuffled SIM cases with hidden answers. Use synthetic configuration and fake devices only. Cover a wrong CAN ID with a missing corner, disconnected gyro, missing or invalid encoder offset, unapproved speed profile, disconnected controller and simulated brownout trip. Inject the trip indication explicitly and compare with a voltage warning alone. Check the actual specified response for each case, including any permitted fallback.
+
+An independent reader starts at the robot README with only the guides, driver messages and logs. Withhold injection details, source and hints until they record the likely fault area, evidence, safe next check and stop or recovery decision. Accept a safe way to distinguish plausible causes when observations cannot identify one cause. Never claim a missing device proves a wiring error. Check the answer against the hidden case. Record each result, first wrong turn and hints. Fix misleading instructions or missing diagnostics and repeat failed cases blind with fresh examples. Require all cases to pass unaided. Print or preview the pit guide and use it offline for a stop decision. Record actual student TEST-04 evidence separately.
+
+### Project records
 
 For SystemCore, maintain these records in the implementation repository.
 
 | Record | Minimum contents |
 |---|---|
+| `DEBUGGING.md` | Symptom index, decision trees and verification steps |
+| `PIT_GUIDE.md` | Offline triage and escalation |
 | `TRACEABILITY.md` | Requirement ID, implementation location, test or procedure, result and evidence link |
 | `TELEMETRY.md` | Signal dictionary and how to diagnose one missing corner |
 | `HARDWARE_COMMISSIONING.md` | Stage, profile revision, build, operator, expected and actual results, evidence and open holds |
