@@ -48,7 +48,7 @@ Extend the reviewed example to all four corners. Implement §4, including headin
 
 ## M4 — Complete safety, fault handling and power monitoring
 
-Exercise PWR-02 through PWR-06. Verify unchanged healthy response under combined steering and drive demand. Keep future load coordination dormant until needed. Use M3’s working requests to test §5 and CFG-12/13 under load in fake hardware. Inject stale data, a controller reset, missing permission, a failed write and brownout. Inject one failed neutral write. Verify attempts to neutralize all eight reachable motors continue despite the failure, OUTPUT_FAILED latches and old demand cannot return. Compare a lost power distribution reading with a critical drivetrain fault.
+Implement PWR-01 through PWR-03 and the DEV portions of PWR-04 and PWR-06. Compare healthy commands with independently expected values. Leave PWR-05 as design guidance until mechanisms exist. Use M3’s working requests to test §5 and CFG-12/13 under load in fake hardware. Inject stale data, a controller reset, missing permission, a failed write and brownout. Inject one failed neutral write. Verify attempts to neutralize all eight reachable motors continue despite the failure, OUTPUT_FAILED latches and old demand cannot return. Compare a lost power distribution reading with a critical drivetrain fault.
 
 **Exit when** each software fault test shows the required response, driver message and recovery, including interruption and failed recovery attempts. Document the independent stop mechanism and C2 measurement plan. A scheduler test cannot establish what the motors do when Java freezes.
 
