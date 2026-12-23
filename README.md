@@ -14,6 +14,8 @@ The first version covers driving, adjustable speed, position tracking and power 
 
 The goal is to reuse the software and tests on the competition robot. That robot will need its own measurements, calibration and safety checks. Vision, autonomous driving and other mechanisms come later.
 
+Start with the **Foundation** for a working desktop drive. Choose **Practice** when preparing the chassis for commissioning. Choose **Competition preparation** when adapting proven work. The [delivery plan](docs/implementation-workflow.md#choose-a-delivery) lists what to demonstrate before moving on.
+
 ## Where to start
 
 | If you want to… | Start here |
@@ -63,11 +65,11 @@ You can start on a laptop before the chassis is assembled. Leave unknown measure
 
 ### Starting an agent session
 
-Complete [setup steps 1 and 2](#start-in-five-minutes) first. Open the agent in the **robot project**. Use the table to choose a task, then paste the matching prompt from the project’s copy of `docs/biocore/docs/agent-prompts.md` into the session.
+Complete [setup steps 1 and 2](#start-in-five-minutes) first. Open the agent in the **robot project**. For Practice, add “Target Practice” to prompt 1 or 2. For competition preparation use prompt 10. Use the table to choose a task, then paste the matching prompt from the project’s copy of `docs/biocore/docs/agent-prompts.md` into the session.
 
 | Goal | Prompt |
 |---|---|
-| Build the complete drivetrain software | [1 · Full implementation](docs/agent-prompts.md#1-build-the-complete-robot-software) |
+| Build the Foundation or prepare for Practice | [1 · Build one delivery](docs/agent-prompts.md#1-build-one-delivery) |
 | Pick up existing work | [2 · Continue implementation](docs/agent-prompts.md#2-continue-implementation) |
 | Stop after a first desktop demonstration | [3 · Desktop demonstration](docs/agent-prompts.md#3-first-desktop-demonstration) |
 | Adopt an updated specification | [4 · Apply a specification change](docs/agent-prompts.md#4-apply-a-specification-change) |

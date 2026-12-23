@@ -164,6 +164,10 @@ Follow OBS-01 through OBS-07. Keep control independent of storage and viewers. R
 
 Use the [independent review checklist](review-checklist.md) for review timing, independence, evidence and rechecks. The exercise below tests whether a new reader can follow the code. A test suite alone cannot measure that.
 
+### Complexity review
+
+Before expanding M2, have the independent reader trace one successful and one rejected forward request. List files and classes visited, who decides permission, where the motors are written and where to adjust a speed setting. Disable optional diagnostics in the test. Verify healthy drive remains available. Ask which layer could be removed and what behavior or testing boundary would be lost. Consolidate duplicate rules and pure forwarding, then repeat the trace. Record the first detour and the reason for any extra layer. File counts inform discussion without a quota.
+
 ### Reader exercise
 
 Use the full exercise for the first working example and when introducing a new control pattern. For a small behavior change, repeat only the affected task. For wording or formatting changes, verify accuracy without repeating the exercise.
@@ -203,6 +207,16 @@ In the **robot implementation repository**, use its checked-in Gradle wrapper an
 | Supply a new valid forward request on a later sample | Drive can ramp up again if every other gate passes |
 
 ## 8. Leave the next student a usable project
+
+Use this schedule for all requirements below. Extend the same files as behavior ships. Link files when they exist and mark the remaining work by delivery.
+
+| Delivery | Required evidence |
+|---|---|
+| Foundation | README with architecture, cycle and data flow plus a safety recovery diagram. Start DEBUGGING.md with build, no-drive and reconnect checks. Include the signal names needed for diagnosis. Run the M2 reader exercise and demonstrate a safe recovery from a disconnected controller. |
+| Practice | Add the drive, power and replay paths, combined with existing diagrams when clear. Map hardware when wiring is known and verify it before powered checkout. Cover current symptoms, all project records and the offline pit guide. Run two blind cases, a missing corner and a brownout trip, plus the offline check. |
+| Competition preparation | Verify all eight views, all symptom entries and all six blind cases on the current revision. Extend coverage to any new features. |
+
+Keep configuration, approval, safety and test evidence from the moment each check applies.
 
 The robot project's README must help a new student build, simulate and trace one action from input to feedback. Include a short “I want to change…” table with actual file paths. Explain the controls, modes, owner priorities, safety behavior and troubleshooting. Link to the detailed reference material instead of copying it into several documents.
 
@@ -244,9 +258,9 @@ Keep `PIT_GUIDE.md` to one or two printed pages. Write for drivers and pit crew 
 
 ### Test the guides on desktop
 
-At integrated review, have the author or test harness prepare six separate, shuffled SIM cases with hidden answers. Use synthetic configuration and fake devices only. Cover a wrong CAN ID with a missing corner, disconnected gyro, missing or invalid encoder offset, unapproved speed profile, disconnected controller and simulated brownout trip. Inject the trip indication explicitly and compare with a voltage warning alone. Check the actual specified response for each case, including any permitted fallback.
+At integrated review, have the author or test harness prepare the cases due above as separate, shuffled SIM runs with hidden answers. Use synthetic configuration and fake devices only. For the complete set cover a wrong CAN ID with a missing corner, disconnected gyro, missing or invalid encoder offset, unapproved speed profile, disconnected controller and simulated brownout trip. Inject the trip indication explicitly and compare with a voltage warning alone. Check the actual specified response for each case, including any permitted fallback.
 
-An independent reader starts at the robot README with only the guides, driver messages and logs. Withhold injection details, source and hints until they record the likely fault area, evidence, safe next check and stop or recovery decision. Accept a safe way to distinguish plausible causes when observations cannot identify one cause. Never claim a missing device proves a wiring error. Check the answer against the hidden case. Record each result, first wrong turn and hints. Fix misleading instructions or missing diagnostics and repeat failed cases blind with fresh examples. Require all cases to pass unaided. Print or preview the pit guide and use it offline for a stop decision. Record actual student TEST-04 evidence separately.
+An independent reader starts at the robot README with only the guides, driver messages and logs. Withhold injection details, source and hints until they record the likely fault area, evidence, safe next check and stop or recovery decision. Accept a safe way to distinguish plausible causes when observations cannot identify one cause. Never claim a missing device proves a wiring error. Check the answer against the hidden case. Record each result, first wrong turn and hints. Fix misleading instructions or missing diagnostics and repeat failed cases blind with fresh examples. Require all cases due to pass unaided. Print or preview the pit guide and use it offline for a stop decision. Record actual student TEST-04 evidence separately.
 
 ### Project records
 

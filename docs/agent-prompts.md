@@ -2,7 +2,7 @@
 
 Follow [setup](../README.md#start-in-five-minutes) in a separate robot workspace. Copy **one** block. The primary task is 1. Use 3 only for a short demonstration. Each task assumes pinned documents under `docs/biocore/`. The [workflow](implementation-workflow.md) defines M0–M7 and the [checklist](review-checklist.md) defines independent acceptance.
 
-## 1. Build the complete robot software
+## 1. Build one delivery
 
 ```text
 Work in the robot project. Read docs/biocore/REVISION, the bundled README,
@@ -11,11 +11,12 @@ workflow and review checklist. Verify the source and inspect the workspace.
 Preserve existing work. In an empty project start with SYS-01 and SYS-05.
 
 Read the student drive overview. Keep SAFE-03 defaults desktop-only.
-Keep Full locked. Replay drive decisions under OBS-07 and test real
-scheduling separately.
+Keep Full locked. Investigate independent stop feasibility at M0.
+Run the complexity review before scaling M2.
 
-Implement the complete DEV drivetrain software through M0–M7. Build a
-requirements map first. Start CFG-04 with only the unresolved questions
+Default to Foundation through M4. Only target Practice through M7
+when explicitly requested. Follow the delivery plan and stop at its exit. Build a
+requirements map for the selected delivery first. Start CFG-04 with only the unresolved questions
 that matter now. Persist partial answers. Unknowns stay unknown. Continue
 independent desktop work without waiting for hardware or routine approvals.
 
@@ -26,14 +27,11 @@ Fix confirmed problems, rerun tests and have corrections rechecked before
 reusing the design. If review is unavailable, record REVIEW PENDING,
 hold dependent acceptance and continue unrelated work.
 
-Build the robot README, Mermaid views, DEBUGGING.md and PIT_GUIDE.md
-with each feature under coding guidelines §8. Verify DOC-01 at M6 and
-run blind desktop and offline guide checks at M7. Separate student proof.
-Prove production request conversion and stop behavior beyond fake IO.
-The first demo is only a checkpoint. Finish every achievable milestone,
-including real IO implementation where supported, simulation, replay,
-logging, student instructions and commissioning preparation. Audit each
-requirement against actual evidence. Report revision, changes, commands,
+Build only the guides and tests due at this delivery under §8.
+Prove production conversion and stop behavior beyond fake IO.
+For Practice replay drive decisions separately from scheduler tests
+and run the M7 blind and offline checks. Separate actual student proof.
+Report revision, changes, commands,
 test counts, reviews, unresolved IDs, next actions and physical holds.
 Never invent a measurement or approval, deploy or operate hardware.
 ```
@@ -41,8 +39,8 @@ Never invent a measurement or approval, deploy or operate hardware.
 ## 2. Continue implementation
 
 ```text
-Read docs/biocore/ and its REVISION. Resume the complete workflow through
-M7. Check actual code, tests and evidence against the last handoff.
+Read docs/biocore/ and its REVISION. Resume the requested or last recorded delivery.
+Default to Foundation when unspecified. Stop at its exit. Check actual code, tests and evidence against the last handoff.
 Preserve working code and unrelated edits. Reopen invalidated checks.
 Check DOC-01 guides and TEST-04 evidence for the current milestone.
 Finish missing work, run independent reviews and rechecks, and report
@@ -57,7 +55,7 @@ Show incomplete DEV blocking motion. Use synthetic inputs through the
 real bindings to demonstrate successful SIM drive, interruption, held
 stick rejection and recovery. Show adapter outputs and logged reasons.
 Diagram the SIM path and document its troubleshooting steps only.
-Obtain M1 architecture review before scaling. Run the M2 independent
+Obtain M1 architecture review before scaling. Run the M2 complexity and
 reader exercise, fix and recheck. Report tests,
 gaps and next milestones. Do not claim stage A or full completion.
 ```
@@ -142,7 +140,8 @@ Read docs/biocore/ including NEXT-01 and NEXT-02. Review current season
 rules and stack compatibility. Reuse verified source and tests. Only when
 hardware is known, start COMP with blank installation fields and no
 approvals (CFG-01). Until then limit work to planning and isolated SIM.
-Preserve DEV. Apply the workflow and independent reviews for COMP on
+Preserve DEV. Use Competition preparation with all eight views and six
+blind cases. Apply the workflow and independent reviews for COMP on
 desktop. Recheck the robot diagrams and both guides against COMP.
 List rule conflicts, new measurements, repeated tests and
 physical sign-offs needed. Keep Full locked. Do not add unapproved
