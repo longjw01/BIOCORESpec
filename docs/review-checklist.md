@@ -1,6 +1,6 @@
 # Independent review checklist
 
-Use this procedure to decide whether a software milestone is ready. Keep the review record in the pull request or test report. **Software acceptance never authorizes motion.** The [SystemCore specification](../2027-SystemCore-Foundation-v1.9.md) governs commissioning and motion permits.
+Use this procedure to decide whether a software milestone is ready. Keep the review record in the pull request or test report. **Software acceptance never authorizes motion.** The [SystemCore specification](../2027-SystemCore-Foundation-v2.0.md) governs commissioning and motion limits.
 
 ## When to review
 
@@ -37,8 +37,9 @@ For each review apply the relevant checks below. At the integrated audit cover a
 | Challenge | Evidence to seek |
 |---|---|
 | Compliance and functionality | Trace each applicable ID to code and evidence. Would an always-neutral robot pass? Check positive output and recovery. |
+| Setup | Start with blank DEV. Check Foundation asks no hardware questions. Compare manual and imported values, valid zeros, missing offsets, a conflicting corner and a wrong target. Reject any import that raises limits. |
 | Scope and commissioning | Check the selected delivery exit, SYS-05 stall evidence, CFG-12 label versus controls change, timing margins and driver feedback or named hardware holds. |
-| Driving and replay | Test every D-pad exit and ordinary stick release. Check SAFE-03 boundaries and reject stale stage files. Compare drive decisions under OBS-07 and separately test the actual scheduler under TEST-01. |
+| Driving and replay | Test every D-pad exit and ordinary stick release. Check SAFE-03 boundaries and reject stale approvals. Compare drive decisions under OBS-07 and separately test the actual scheduler under TEST-01. |
 | FRC engineering and safety | Verify scheduler ordering, vendor compatibility, device ownership and limits. Distinguish sag, limiting and a real trip. Look for double-counted loads and unnecessary performance caps. Challenge stale demand, retained writes, missing configuration and loss of feedback. |
 | Robot documentation (M6, DOC-01) | From the robot README, find the guides and records due for the delivery. Render the applicable [views](coding-guidelines.md#show-how-the-robot-works). Compare arrows, source links, log keys, healthy behavior and recovery steps with the tested revision. |
 | Handoff (M7, TEST-04) | Before showing the reader any answers, run the [blind cases and offline pit check](coding-guidelines.md#test-the-guides-on-desktop). Require two unaided passes for Practice or six for Competition preparation and a safe offline stop decision from the one or two printed pages. Record failures and fresh retests. Track the actual student exercise separately. |

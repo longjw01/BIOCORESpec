@@ -4,7 +4,7 @@
 
 Write for a high-school sophomore who knows variables, loops, conditionals, methods and classes. Assume this is their first season using WPILib. A student should be able to predict what the robot will do, find the line that decides it, and safely change one behavior in simulation.
 
-These are team-wide guidelines. Examples use [SystemCore v1.9](../2027-SystemCore-Foundation-v1.9.md). The selected robot specification governs behavior, safety, architecture and acceptance. Keep project-specific values there and in the approved configuration. If a requirement conflicts with another rule, show the conflict, keep affected motion inhibited and continue independent work. Never quietly change behavior to simplify code.
+These are team-wide guidelines. Examples use [SystemCore v2.0](../2027-SystemCore-Foundation-v2.0.md). The selected robot specification governs behavior, safety, architecture and acceptance. Keep project-specific values there and in the approved configuration. If a requirement conflicts with another rule, show the conflict, keep affected motion inhibited and continue independent work. Never quietly change behavior to simplify code.
 
 **Must** marks a condition for accepting the affected work. **Should** is a preference. Explain exceptions briefly in review. A requirement to keep code understandable never excuses deleting safety checks or hiding failures.
 
@@ -138,16 +138,16 @@ This helper only determines whether a sample is new. The caller must still check
 3. **Plan every exit.** Define ordinary release, interruption, disable, stale demand, partial device failure and recovery. A default command can drive during teleop when the spec permits it. The final output check must still run without a command. A frozen application requires independent stop protection and physical evidence.
 4. **Keep faults local to their dependencies.** A stale steering reading can invalidate the entire drivetrain. A missing viewer alone should leave healthy manual drive available. Preserve every cause, show the driver the most useful action and follow the specified recovery. Never catch and ignore a device error.
 5. **Make diagnosis possible.** Log input, selected owner, target, permission, final request and measured response separately. Mark unavailable feedback unknown. Separate a command acknowledgment from later evidence of actual motion.
-6. **Use existing library responsibilities.** For SystemCore v1.9, Phoenix owns the real pose estimator. AdvantageKit records inputs and decisions. Replay uses the recorded inputs to recompute application decisions. Simulation models physical response independently. Keep real hardware closed in desktop modes.
-7. **Keep installation data honest.** Follow the selected profile and configuration interview. Unknown wiring stays unknown. Never borrow another chassis's offsets, manufacture an approval, or make an incomplete real profile appear ready by substituting simulation values.
+6. **Use existing library responsibilities.** For SystemCore v2.0, Phoenix owns the real pose estimator. AdvantageKit records inputs and decisions. Replay uses the recorded inputs to recompute application decisions. Simulation models physical response independently. Keep real hardware closed in desktop modes.
+7. **Keep installation data honest.** Follow the selected profile and [worksheet](drive-worksheet.md). Unknown wiring stays unknown. Never borrow another chassis's offsets, manufacture an approval, or make an incomplete real profile appear ready by substituting simulation values.
 
 ### SystemCore implementation checks
 
 1. **Before hardware code**, check SYS-01 through SYS-05 against the actual release documentation. Record exact toolchain, image, firmware, libraries and evidence. Prove the selected APIs in a minimal project. Do not guess native CAN names, timestamps or vendor behavior from a different season.
-2. **Before constructing devices**, validate the packaged profile and independent controller identity. Keep static initialization free of hardware access. Follow CFG-09 through CFG-12 for diagnostic builds, disabled setup and motion authority. No valid permit means no application motion.
-3. **Keep one authoritative value per chassis.** Preserve unknown, zero and false distinctly. Store source, unit, status and revision. Generate the status report from the profile. Keep synthetic simulation values in desktop resources. Never transfer offsets or approvals between robots.
+2. **Before constructing devices**, validate the packaged profile and target under CFG-11. Keep static initialization free of hardware access. Follow CFG-09 through CFG-12 for diagnostic builds, disabled setup and motion authority. No reviewed motion limit means no application motion.
+3. **Keep one authoritative value per chassis.** Preserve unknown, zero and false distinctly. Name units. Record calibration provenance once. List only actionable gaps under CFG-06. Keep synthetic simulation values in desktop resources. Never transfer offsets or approvals between robots.
 4. **At the hardware boundary**, convert units and signs once. Use the FL, FR, BL, BR order everywhere. Document encoder direction and which layer applies the offset. Verify configuration readback, device pairing, current protection and feedback mode after construction and resets (SAFE-08).
-5. **When changing hardware or tuning**, identify the dependent checks that must be repeated. Record the reason and test result. Never edit a generated report to turn an unknown into a pass.
+5. **When changing hardware or tuning**, identify the dependent checks that must be repeated. Record the reason and test result. Never mark an untested change verified.
 
 The following checks are mandatory for changes to drive behavior.
 
@@ -156,7 +156,7 @@ The following checks are mandatory for changes to drive behavior.
 - The default command requests teleop drive. During neutral qualification it supplies fresh zero intent. Waiting for neutral must allow the timer to progress. Missing heartbeats, stale packets and held controls must never qualify as fresh neutral.
 - Evaluate the final output gate every cycle, including interruption and absent-command cycles. Discard old demand and replace retained requests on inhibition. Ordinary stick release, X-lock and fault neutral have different steering behavior. Test each separately.
 - Use the specified recovery for each cause. A heading discontinuity needs DRV-10 recovery. A missing dashboard or lost power-distribution telemetry alone must leave healthy manual drive available. Never add a universal reset button.
-- Keep disabled speed selection separate from drive arming. Enforce the reviewed CFG-12 stage file. A successful build cannot authorize motion.
+- Keep disabled speed selection separate from drive arming. Enforce the reviewed CFG-12 profile limits. A successful build cannot authorize motion.
 
 Follow OBS-01 through OBS-07. Keep control independent of storage and viewers. Replay must recompute decisions from recorded inputs starting at the OBS-07 drive boundary. Compare against recorded outputs. A log with missing cycles cannot establish equivalence. Simulation must model sensor response independently from commanded motion (SIM-01 and SIM-02).
 
@@ -273,7 +273,7 @@ For SystemCore, maintain these records in the implementation repository.
 | `TRACEABILITY.md` | Requirement ID, implementation location, test or procedure, result and evidence link |
 | `TELEMETRY.md` | Signal dictionary and how to diagnose one missing corner |
 | `HARDWARE_COMMISSIONING.md` | Stage, profile revision, build, operator, expected and actual results, evidence and open holds |
-| `docs/DEV-configuration-status.md` | Generated open fields and next actions for DEV, with a separate report for COMP when created |
+| Selected chassis profile | Imported or manually entered settings, units and applicable motion limits. Keep calibration evidence with the checklist. |
 | `DEVIATIONS.md` | Open conflicts, decisions, alternatives, consequences and resolution status |
 
 Keep records in sync with the change. Link to measured evidence instead of copying configuration values into several documents. Keep credentials, network secrets and private contact information out of public commits.

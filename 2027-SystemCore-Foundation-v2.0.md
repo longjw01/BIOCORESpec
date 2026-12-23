@@ -1,58 +1,32 @@
-# Team 4564 • SystemCore drivetrain foundation v1.9
+# Team 4564 • SystemCore drivetrain foundation v2.0
 
-**Adopting v1.9 from v1.8.** Start with [How the robot drives](docs/how-the-robot-drives.md). Use the new CFG-12 stage file and retire all previous permits. Remove the optional CFG-13 trial path (retired). Keep Full locked under DRV-05. Recheck stage evidence. Complete desktop TEST-01 and TEST-03 at stage A. Complete physical checks at the applicable stages in §7 before advancing. DRV-03 and SAFE-07 define D-pad starts and stops. SAFE-03 and SAFE-08 add desktop defaults. OBS-07 narrows replay to drive decisions. DOC-01 and TEST-04 add robot diagrams and guide exercises under [coding guidelines §8](docs/coding-guidelines.md#8-leave-the-next-student-a-usable-project). SYS-05 moves stop feasibility to project setup. SAFE-03 adds timing characterization. DRV-07 and TEST-03 close a precision-release speed increase. TEST-02 adds driver checks. Revalidate these paths and use the [delivery plan](docs/implementation-workflow.md#choose-a-delivery). Preserve prior evidence and record any checks still pending.
-
-**Earlier changes in v1.8 from v1.7.** PWR-02 through PWR-06 add combined-load checks, trip recovery, performance evidence and future mechanism rules. PWR-01 and SAFE-04 distinguish warnings from actual shutdowns. SAFE-08 requires the approved stator value to survive vendor setup. Version 1.8 supersedes v1.7 for projects that adopt it. Retain original calibration and review records. Recheck affected power settings, tests and permissions before adoption on hardware. No blanket reduction in drive performance is authorized.
+**Adopting v2.0 from v1.9.** CFG-01 through CFG-12 and HW-01 through HW-04 replace the full interview, field ledger, generated report and separate stage file with one chassis profile and a short commissioning checklist. Use existing measurements and reviewed calibration evidence. Resolve differences against the installed hardware, retire old permissions and start with motion off. Run the migration cases under TEST-01 and repeat affected physical checks before restoring limits. SAFE-01, SAFE-03, OBS-05 and §7 use the simpler records. The drive, stop, current and rearm rules still apply.
 
 **First build — development chassis.** Students should be able to take an unwired chassis from a desktop simulation to a measured drive test, diagnose an unexpected move from a log, then reuse the software on another chassis. This is a design specification. No physical tests are claimed.
 
-**How to start.** Begin with the CFG-04 interview and stage A in §7. Leave unknown hardware values empty in §3. Resolve the stack in §2 before deployment. Sections 4–6 define what the same drive program must do on the robot, in simulation and in replay. No real chassis has been signed off by this document.
+**Start here.** For simulation use only desktop fixtures. For a real robot, use the [worksheet](docs/drive-worksheet.md) and [measurement guide](docs/measurement-guide.md). A supported Tuner X export can save most of the typing. Nothing here authorizes a physical test.
 
-## 1. Reuse contract
+## 1. Configure one chassis
 
-**CFG-01** Keep three separate records. Shared software defines controls, units, failure behavior, logging and tests. A versioned hardware profile describes one physical robot. A commissioning record pairs that profile revision with a build and evidence. Use DEV for this chassis, SIM for synthetic fixtures and COMP for the eventual competition robot. Only create COMP when its hardware is known.
+**CFG-01 • Use the same software.** Keep one profile per physical robot and a short commissioning checklist in the robot project. Use DEV for the practice chassis. Create COMP only when the competition hardware is known. SIM has its own isolated test data.
 
-**CFG-02** Select a single real profile at build time. Display and log profile, revision and target controller identity. Check against the installed controller identifier where available, otherwise require an explicit predeploy identity check. Never auto-select DEV on an unknown controller. Simulation and replay must never open real actuator IO. Empty cells mean unknown. Zero can be a valid CAN ID or offset. Do not substitute a simulation value for missing hardware.
+**CFG-02 • Pick the target deliberately.** Build for one named real profile. Display and log that choice and the build revision. Never fall back to DEV. SIM and replay cannot open hardware. Check the target under CFG-11.
 
-**CFG-03** Copy the worksheet structure into version control once per chassis. Generate code or load validated immutable configuration from one source. Incomplete records must still build and report missing fields. Validate before constructing the CTRE drivetrain. A bad record must leave diagnostics reachable without actuating or configuring guessed devices.
+**CFG-03 • One source of truth.** Use a small typed configuration or one validated data file. Keep units in names or types. Unknown values stay unset. Zero offsets, legal ID zero and false inversions are real values. An incomplete profile must build, explain the gaps and leave external discovery available without constructing a drivetrain.
 
-### Required configuration interview for the coding agent
+**CFG-04 • Ask only what is needed now.** Foundation needs no physical answers. For Practice, read the existing profile, worksheet and available device exports first. Ask once for missing items in the current worksheet step. Accept partial answers. Resume at the next relevant stage or when something changes. Never request a second transcription. Do not ask students to invent gains, timing margins, protection settings or test bounds.
 
-**CFG-04 • Start here.** At project creation and before each commissioning stage, read the active chassis profile, §3 worksheets, wiring record and previous answers. Compare each cell against the available evidence. Ask the team only for unresolved, changed or conflicting items. Use the following prompts in small groups as the relevant work becomes possible. Include current values, units, affected corners or devices and why the answer matters. Accept partial answers and **Unknown / Not yet available** for every question. Record the next measurement or test and defer asking again until that milestone or a reported change. Never pause unrelated work to wait for a physical measurement.
+**CFG-05 • Use Tuner X when available.** Check support for the selected controller, native buses and Phoenix release under SYS-05. Read supplied constants as data, without running generated code. Map recognized values into the selected profile during development. Show corner names, units, signs and changes before adoption. Keep the source file reference, version and calibration date once per import. Never copy a generated drivetrain constructor, foreign bus, speed limit or approval. No runtime importer or general Java parser is required. If unsupported, use the same fields manually. Resolve conflicts before dependent motion. Follow the [mapping checks](docs/measurement-guide.md#4-check-the-import).
 
-| When | Ask the team | What depends on it |
-|---|---|---|
-| Project setup | Which chassis serial, profile revision, SystemCore serial and image are installed? Which radio and network layout are in use? | Deployment identity and communications |
-| Mechanical build | Which module model, ratio option and tread were installed? Is the chassis symmetric? What are wheelbase and track width between steering axes, or the signed X/Y of each corner? Include units. | Confirm gearing and establish one valid geometry for integrated drive. Derive symmetric coordinates under HW-02 and show them for review. |
-| Electrical inspection | For each populated bus, what are the actual interface, mode, termination and device order? What are the IDs for the PDH, Pigeon and each corner’s drive, steer and encoder? | CAN 1 identities and topology for drive. CAN 0 ID for PDH telemetry. Flag mismatches with CAN-01. |
-| Electrical inspection | For each device in HW-03, including SystemCore and radio, what supply or PDH channel, breaker, wire gauge, firmware and applicable license are installed? | Verify wiring protection before power and device compatibility before use. Missing channel labels alone affect diagnostics. |
-| Calibration | Which Pigeon model and mounting yaw, pitch and roll in degrees? For each corner, what are its absolute offset in turns, encoder direction and drive and steer inversions? | Heading and module control. Use stages B–C to collect values before integrated drive. |
-| Characterization | What are the frame and bumper lengths and widths, loaded wheel radius, operating mass and yaw inertia? Include units, measurement method and build condition. | Envelope, characterization and future planning. Use confirmed nominal wheel radius for initial checkout. |
+**CFG-06 • Explain what is missing.** Reuse the profile validator. Show only missing, conflicting or invalid items, the affected activity and next action. Group by corner or system. For example, “FL encoder offset unknown. Calibrate at C before integrated drive.” A missing PDH channel label affects diagnostics only. No per-field history or generated Markdown report is required.
 
-**CFG-05 • Record answers once.** The coding agent maintains one versioned file per chassis, such as `config/DEV.json`. For each field store value, unit, status, source and revision. Represent missing values as null, preserve explicit zero and false, and record a reason for any inapplicable cell. Never infer wiring from device order, copy measurements from another robot or promote SIM data. Convert supplied units explicitly. On contradictory answers retain the last confirmed record, flag the affected field for review and ask which source is correct. Invalidate only dependent checks when hardware changes. A supplied value is distinct from a physical test result.
+**CFG-07 • Commission in steps.** Use §7 as the checklist in `HARDWARE_COMMISSIONING.md`. State the target, current stage, checks passed, evidence and next hold. Record a result once and link to the test or log. Keep engineering checks separate from student measurements. A completed worksheet alone never enables motion.
 
-**CFG-06 • Living status report.** Generate `docs/<profile>-configuration-status.md` from the active profile after every update and before deployment. Use the following starter rows and expand every §3 field, including separate rows per corner, device and quantity. Include source, revision and next action. Keep measurements blank until available. “Confirmed design” records a team choice. “Verified” requires evidence on this chassis.
+**CFG-08 • Keep setup offline.** A student or coding agent can prepare the profile on a laptop. No AI, configurator service or interview runs on the robot. Never assign hardware addresses automatically or change devices during discovery.
 
-| Parameter | Value | Status | Required for | Next action |
-|---|---|---|---|---|
-| Drive ratio | 6.026785714285714 | Confirmed design | Drive | Check installed gearing |
-| Drivetrain bus | CAN 1 | Confirmed design | Drive | Verify 13 devices |
-| REV PDH bus | CAN 0 | Confirmed design | Power telemetry | Verify PDH identity |
-| Wheelbase | | Awaiting measurement | Symmetric geometry | Measure between steering axes |
-| FL drive ID | | Awaiting wiring | Drive | Confirm in discovery |
-| FL encoder offset | | Awaiting calibration | Drive | Measure at stage C |
-| Operating mass | | Awaiting measurement | Characterization | Weigh with battery |
-| FL drive PDH channel | | Awaiting wiring | Diagnostics | Trace supply |
+**CFG-09 • Package the selected profile.** Include only the selected real configuration in the deployable build. Validate before opening devices and test from an empty working directory. Reject missing, malformed, contradictory or wrong-target settings. Show diagnostics even when the build cannot drive. Keep synthetic geometry and sample IDs out of the real path.
 
-**CFG-07 • Predeployment checklist.** State the target profile, build, intended stage and highest stage supported by evidence. List each open item once under deployment blockers, powered checkout blockers, integrated drive blockers, or deferred diagnostics and characterization. Give the reason, next action and responsible discipline. Explicitly state whether desktop work, disabled discovery and integrated motion can proceed independently. Apply SAFE-01 and the stage criteria in §7. The interview never authorizes powered operation. Keep discovery available with incomplete drive settings. Report when no open items remain.
-
-**Acceptance test.** Start with the blank DEV worksheet. Provide partial answers, a valid zero offset, a false inversion and an unknown CAN ID. Reopen the project and verify exact persistence, no repeat prompts for resolved fields, successful SIM operation and a named drive blocker. Resolve the ID, then leave a PDH channel label blank. Verify only a diagnostics warning for that label. Change a module and confirm its calibration requires fresh evidence while unrelated records survive. Verify COMP inherits no DEV measurements or approvals.
-
-**CFG-08 • Development workflow.** The agent conducts the interview in the development environment. No AI, interview service, configuration server or database runs on the robot. Read available manifests, device exports and prior evidence before asking. Also confirm physical front, labeled corners, encoder magnets, hardware revision, battery ID, controller mapping and permitted stage. Never write assignments during discovery.
-
-**CFG-09 • Deployment.** Use config/DEV.json or config/COMP.json validated against a versioned schema. Include a generated immutable copy of exactly the selected real profile as a Java application resource. Embed the expected profile, revision and content digest in build metadata. Generate reports per profile. Inspect the packaged resource and start from an empty working directory in CI. Compare the disabled target’s reported identity and digest with the build. Missing, malformed, wrong-target or mismatched data leaves diagnostics and external discovery available with no real drive construction. An incomplete but valid file supports diagnostic builds. SIM fixtures stay in desktop resources.
-
-**CFG-10 • Evidence.** Use UNKNOWN, PROPOSED, ASSIGNED, MEASURED, VERIFIED, CONFLICT, INVALIDATED or NOT_APPLICABLE. Starter table text describes progress. Confirmed design maps to ASSIGNED. Keep last confirmed data for audit only during conflict. CONFLICT and INVALIDATED block dependent use. Never accept N/A for required geometry or drive identity. Stage B verifies device identities and protection, C verifies signs, orientation and offsets, D verifies integrated performance. Do not require D evidence to enter D. Validated derived geometry counts when the source measurements and front are verified.
+**CFG-10 • Three meanings.** Unknown means absent or disputed. Configured means entered or imported. Verified means checked on this chassis at the relevant stage. Use the checklist for evidence without a database of states. B confirms devices, C checks direction and calibration, C2 verifies integrated protection and D checks floor performance. On conflict preserve the earlier record for diagnosis, block dependent use and clear affected approvals. Recheck only what changed.
 
 | Replacement | Reopen checks before dependent use |
 |---|---|
@@ -66,11 +40,11 @@
 
 Revoke affected speed approvals when dependencies change. Preserve unrelated evidence. Record reviewer, revision and date before reinstating a permission.
 
-**CFG-11 • Independent identity.** Before constructing devices compare profile identity with an independently read controller identifier or a recorded operator comparison to the physical label if unavailable. A digest bundled with a profile checks consistency only. Forbid static initialization that opens devices before validation. Reject stale reports by revision. Generate each profile’s report separately. Require a reason for N/A, including non-CAN equipment. Reopen checks for modified steering magnets and material changes to battery supply or load.
+**CFG-11 • Verify the destination.** Compare the selected profile with an independently available target identifier before device construction. When unavailable, the team must check the labeled robot and intended controller against the selected build before deployment and confirm again disabled before use. Never assume a match or request serial numbers for desktop work. A failed or missing target check blocks motion.
 
-**CFG-12 • Motion permission.** Package one reviewed stage file. The robot checks chassis and controller identity, CFG-09 profile revision and digest, control revision, stage, allowed speed profiles and finite positive translation, rotation and wheel caps in declared units. Compare against independent identity, build metadata and stage ceilings at startup. Missing, conflicting, revoked, outdated or excessive permission allows diagnostics only. Keep validated limits read-only and enforce the lowest applicable caps at final dispatch without file access. No operator override.
+**CFG-12 • Bound motion in the profile.** Default to motion off. Keep one reviewed maximum in the existing profile (off, secured fixture, Checkout or Normal) with applicable translation, rotation and wheel caps. No separate permit file, digest workflow or runtime approval service. Reject absent, nonfinite, nonpositive or excessive required caps and unsupported selections. Full stays locked. Validate at startup and enforce the lowest applicable caps at final dispatch every cycle. Driver controls cannot raise authority.
 
-Keep reviewer, date, actual build ID, stack and evidence in the commissioning record. Before deployment compare the diff with the last reviewed build. Reuse an unchanged stage file for verified presentation-only changes such as a label. Record the new build and check the display and timing. For controls, safety, hardware settings, runtime, dependencies or uncertain impact, change the control revision in build metadata, reject stale approval and review affected tests before reissuing. An axis sign change requires direction and stop checks under restricted authority before restoring floor approval. Apply CFG-10 to replacements even with unchanged code. Test both a label-only rebuild and a changed control revision with the old file. Software cannot classify an unreported change. The team verifies that classification before use.
+The team reviews the build and changes against the checklist before use. Cosmetic changes require a display and timing check. Changes to controls, calibration, protection, dependencies or unknown effects require lowering or clearing affected authority and repeating relevant tests. For example, recheck an axis sign on the fixture before floor use. Never allow an import to raise authority. Software cannot detect unreported replacements or stale offline approvals.
 
 | Evidence already accepted | Highest new authority available for review |
 |---|---|
@@ -82,7 +56,7 @@ Keep reviewer, date, actual build ID, stack and evidence in the commissioning re
 
 After C and successful package and identity validation, allow disabled initialization on the secured fixture for SAFE-08 readback. Require successful readback before any powered C2 action. Repeat startup checks on each boot.
 
-Use the most restrictive applicable translational, angular and wheel limits. Display fixture-only status prominently. A person must verify restraint before each fixture enable. The application cannot detect stands, unreported replacements or offline revocation. Keep the robot disabled during changes, withdraw superseded packages and verify the installed build and physical inventory against the current record before use or rollback. Never rely on an old archived permit alone.
+Use the most restrictive applicable translational, angular and wheel limits. Display fixture-only status prominently. A person must verify restraint before each fixture enable. The application cannot detect stands, unreported replacements or offline revocation. Keep the robot disabled during changes, withdraw superseded packages and verify the installed build and physical inventory against the current record before use or rollback. Never treat a restored build as current approval.
 
 ## 2. Platform and compatibility
 
@@ -114,40 +88,11 @@ At the Beta 1 review the matrix lacked matching Phoenix 6, AdvantageKit and REVL
 
 Trace each drive and steering path from the last fresh application command to the device. Record which component expires motion, its time base and bound, whether repeats renew it and what prevents restart. Cover a paused Java loop with Driver Station traffic, loss of that traffic, bus isolation and restoration. Cite vendor evidence or mark the path unresolved. Reject a design relying solely on a timer in the stalled loop. If unresolved, continue desktop work and approved secured investigation only. Record the alternative to test before relying on the design. Never claim floor readiness until TEST-02 verifies the installed path.
 
-## 3. Per-chassis worksheet — DEV
+## 3. Hardware and starting settings
 
-**HW-01** Four new swerve modules. Four Kraken X60 drive motors with integrated Talon FX, four Kraken X44 steering motors with integrated Talon FX, four CTRE CANcoders, new Pigeon, REV PDH and planned Phoenix Pro licenses. [SDS MK5n](https://www.swervedrivespecialties.com/products/mk5n-swerve-module) is the reference module. The team confirmed the motor and encoder choices. Verify installed gearing and device identity during discovery.
+**HW-01** Four new [SDS MK5n](https://www.swervedrivespecialties.com/products/mk5n-swerve-module) reference modules with Kraken X60 drive, Kraken X44 steer, integrated Talon FX controllers, four CANcoders, a new Pigeon, REV PDH and planned Phoenix Pro licenses. Use the design constants below. Verify actual gearing, wheel size, feedback mode and devices before use. Only ask about exceptions.
 
-| Identity | Installed value |
-|---|---|
-| Chassis serial / profile revision | |
-| SystemCore serial / image | |
-| Module model / installed ratio option | |
-| Wheel tread | |
-| Pigeon model / mounting yaw, pitch, roll (deg) | |
-| Radio / network topology | |
-| CAN interface names, type, termination and device order | |
-| Native SystemCore drivetrain CAN port | CAN 1 |
-| Native SystemCore REV PDH CAN port | CAN 0 |
-
-| Measurement | Value | Measurement method |
-|---|---|---|
-| Frame length / width (m) | | Outside frame |
-| Bumper length / width (m) | | Installed envelope |
-| Wheelbase (m) | | Front to rear steering axes |
-| Track width (m) | | Left to right steering axes |
-| Loaded wheel radius (m) | | Travel divided by wheel radians |
-| Operating mass (kg) | | Weigh with battery |
-| Yaw inertia (kg m²) | | Document estimate or test |
-
-**HW-02** Record signed steering-axis positions relative to the drivetrain center. For symmetric geometry derive X and Y from half wheelbase and track, otherwise measure every corner. Use one authoritative geometry. Reject nonfinite, duplicated or inconsistent positions. Identify forward on the chassis before alignment.
-
-| Corner | X m | Y m | CANcoder offset turns | Drive inverted | Steer inverted | Encoder direction |
-|---|---|---|---|---|---|---|
-| FL (+,+) | | | | | | |
-| FR (+,−) | | | | | | |
-| BL (−,+) | | | | | | |
-| BR (−,−) | | | | | | |
+**HW-02** Use the [worksheet](docs/drive-worksheet.md) for geometry and electrical assignments. For a centered rectangle derive each steering axis from half wheelbase and half track. FL is (+,+), FR (+,−), BL (−,+), BR (−,−). Otherwise measure signed X and Y for each axis from the chosen drivetrain center. Use meters internally. Reject duplicate positions, wrong signs, nonfinite values, invalid lengths and discrepancies between measured and imported geometry.
 
 ### Native SystemCore CAN allocation
 
@@ -165,48 +110,15 @@ Trace each drive and steering path from the last fresh application command to th
 
 **CAN-03** Record availability, utilization, errors and bus-off events per populated network in AdvantageKit where supported. Display trends by bus in AdvantageScope and identify affected devices in driver alerts. Mark unsupported measurements unavailable. Isolate fault response by dependency. Loss of PDH communications alone degrades diagnostics. Loss of required drivetrain feedback inhibits driving under SAFE-01. A future mechanism bus fault stops dependent operations while preserving healthy manual drive.
 
-**HW-03** Enter actual connections. Mark nonapplicable cells explicitly during inspection. Record sensor supply source even for shared circuits.
-
-| Device | Bus | ID | PDH channel or supply | Breaker A | Wire gauge | Firmware / license |
-|---|---|---|---|---|---|---|
-| SystemCore | | | | | | |
-| Radio | | | | | | |
-| PDH | CAN 0 | | | | | |
-| Pigeon | CAN 1 | | | | | |
-| FL-drive | CAN 1 | | | | | |
-| FL-steer | CAN 1 | | | | | |
-| FL-encoder | CAN 1 | | | | | |
-| FR-drive | CAN 1 | | | | | |
-| FR-steer | CAN 1 | | | | | |
-| FR-encoder | CAN 1 | | | | | |
-| BL-drive | CAN 1 | | | | | |
-| BL-steer | CAN 1 | | | | | |
-| BL-encoder | CAN 1 | | | | | |
-| BR-drive | CAN 1 | | | | | |
-| BR-steer | CAN 1 | | | | | |
-| BR-encoder | CAN 1 | | | | | |
+**HW-03** Use the four corner rows and Pigeon entry on the worksheet. Verify power source, conductor sizing, breakers, polarity, connectors, CAN termination and sensor power by inspection before energizing. Use the team's wiring plan. No duplicate wiring inventory is required. Enter the verified PDH ID when available. Confirm the installed PDH during B. Until then leave PDH data unavailable. Never guess an ID. Missing channel labels alone do not block healthy drive.
 
 **HW-04** Check legal addressing for the actual bus, device manufacturer and type. Use native SystemCore CAN exclusively. No CANivore. Place all eight Talon FX controllers, four CANcoders and the Pigeon on one native bus. Configure the REV PDH explicitly on a compatible native port. Derive port selections from the wiring record. Never default to a guessed port or an external adapter. Verify termination, actual bus utilization, errors, device resets, licensing and signal rates under representative traffic. Verify native bus mode, supported synchronization and odometry rates against the installed Phoenix release. Verify selected feedback mode on every module. Use FusedCANcoder with required licenses. Permit a supported alternative only after validating it and displaying the active mode.
 
-### Commissioning record
+### Who supplies the rest?
 
-Ask for the following rows as each stage approaches. Expand by signal, event, corner and speed profile as applicable. Record units, evidence, reviewer and revision. A blank required bound blocks the affected test. Obtain limits from installed documentation, bench measurements and team review before applying them.
-
-| Before | Record | Value | Evidence |
-|---|---|---|---|
-| B | Board revision, identity method, pinned SYS-05 manifest, port mapping | | |
-| C | Per-motor stator and supply limits, sustained setting, delay, enable flags and verification method | | |
-| C2 | Controller and per-motor trip vs limiting signals, validity, test and recovery | | |
-| D | Evidence of independent stop and no restart after a trip between samples | | |
-| D onward | Sag warning V and dwell s, recovery V and dwell s, source age limit s (optional warning) | | |
-| D onward | Battery check, minimum voltage margin, current and temperature bounds, duty cycle, performance targets and tolerances | | |
-| C | Fixture, cutoff, jog voltage, duration, current limits, abort criteria | | |
-| C2 motion | Controller mapping, feedback mode, effective config readback, odometry rate | | |
-| Before applicable powered test | Signal periods, maximum ages, clock conversions, loop and packet gaps, request lifetime, gyro jump tolerance, configuration attempts and deadline | | |
-| C2 | Stop action per event, output removal and rest deadlines, independent observer method | | |
-| C2 onward | Stage, allowed profiles, translation m/s, rotation rad/s, wheel m/s, ramp rates, permit record | | |
-| D onward | Site clearance, maximum stopping distance, battery ID, voltage and thermal abort criteria | | |
-| F | E results for measured radius, Checkout response, braking, power and traction | | |
+- **Software team** checks the selected toolchain, feedback mode, clocks and device settings. Use SAFE-03 test defaults for desktop work and propose installed limits from measurements and vendor support. Record approved values in the profile.
+- **Mentors and drive team** review electrical protection before power, jog bounds and cutoff before C, fixture limits and independent stop deadlines before C2, then clearance, stopping margin, battery and thermal limits before floor use. Missing required evidence blocks only the affected test. Follow SAFE-05, SAFE-08 and PWR-06.
+- **Later tuning** uses §7 stage E for effective wheel radius and measured performance. Collect mass, inertia, bumper envelope, detailed channel mapping or network layout when needed for a specific feature or competition check. None is a required Foundation answer.
 
 ### Initial reference constants
 
@@ -244,7 +156,7 @@ Ask for the following rows as each stage approaches. Expand by signal, event, co
 
 Process selection in disabled periodic logic independent of drive commands. Use a separate selector latch independent of teleop arming. Arm it after 250 ms of connected neutral input while disabled using the DRV-04 thresholds. Evaluate the next single bumper edge while all other controls remain neutral. Clear the latch on either press, nonneutral input, disconnect or enable. Consume one fresh right/left edge to step up/down within permissions. Ignore chords, held buttons, invalid input and enabled requests. Require another release before stepping again. Retain selection between disabled cycles. Latch on enable, display effective limits and log rejected attempts. Disconnect clears arming. No dashboard overrides.
 
-CFG-12 sets the maximum. Start with Checkout. After A–E including C2, the team may approve Normal at the lesser of 70% of the chassis translation limit and the reviewed Normal cap. Approach the approved limit gradually with a spotter and measured stopping margin. Profile caps limit requests. Measure actual response separately. Reject Full in every profile and stage file. Higher speeds require a future amendment with an incremental test plan, stopping distance, power evidence, space and rollback. Do not implement a trial mode.
+CFG-12 sets the maximum. Start with motion off, then the restricted fixture. The first floor profile is Checkout. After A–E including C2, the team may approve Normal at the lesser of 70% of the chassis translation limit and the reviewed Normal cap. Approach the approved limit gradually with a spotter and measured stopping margin. Profile caps limit requests. Measure actual response separately. Reject Full in every profile and stage file. Higher speeds require a future amendment with an incremental test plan, stopping distance, power evidence, space and rollback. Do not implement a trial mode.
 
 **DRV-06 • Priority.** Safety and mode inhibition outrank rearm, then held X-lock, POV, then sticks. With centered demand, keep computing wheel states through deceleration. At zero ramp output request zero drive with brake and hold the last stable wheel axes (initially measured). Verify hold on hardware since a zero velocity request alone may turn wheels forward. On an armed X press clear ramps and command zero translation and rotation. While waiting hold last stable azimuth. Define stationary throughout this document as all four fresh absolute wheel speeds below 0.05 m/s continuously for 100 ms. On reaching stationary latch Phoenix swerve brake with radial wheel axes until X release or inhibition, even if pushed. X release, including while waiting, requires neutral rearm. Disabled or failed control always requests neutral without active steering. Default passive brake, with supervised disabled pit coast only after verifying safe movement and restoring brake before enable.
 
@@ -278,7 +190,7 @@ Treat gyro restart, stale heading or a discontinuity beyond the physically plaus
 
 **SAFE-03 • Time and validity.** Before the relevant powered test record each critical signal’s expected period, maximum source age, validity flags, clock mapping and recovery test. Set reviewed limits for DS packet gaps, control-loop gaps and request age. Reject invalid status, nonfinite data, expired inputs, time regressions and impossible future times. Use advancing source timestamps or packet counters with documented latency bounds. Polling a cache or resending a request cannot renew its age. Require successive fresh DS packets covering the entire rearm interval. Restart qualification after any invalid sample or excessive gap. Test request expiry with a running scheduler separately from a stalled loop.
 
-**UNREVIEWED • Desktop fixtures only.** Use these provisional values for repeatable SIM and fake-device tests from M1. Keep them out of DEV and COMP. Before powered use, replace each applicable blank with a reviewed value based on the installed stack, measured timing and stopping margin. Never promote a default automatically.
+**UNREVIEWED • Desktop fixtures only.** Use these provisional values for repeatable SIM and fake-device tests from M1. Keep them out of DEV and COMP. Before powered use, the software team must provide each applicable reviewed value based on the installed stack, measured timing and stopping margin. Never promote a default automatically.
 
 | Check | Synthetic starting value |
 |---|---|
@@ -390,13 +302,13 @@ Recompute button edges, profile selection, shaping, reference changes, timers, p
 
 **SIM-02** Maintain independent physical ground truth. Integrate simulated wheel dynamics and sensor measurements before estimation. Never feed truth pose to the estimator. Change estimator wheel radius alone by +10% on a straight ideal run and verify approximate +10% distance error. Separately inject steering offset, gyro sign error, signal loss, slip and voltage sag. Compare reported estimate, truth and resulting requests.
 
-**OBS-05 • Evidence chain.** Record raw demand, shaped demand, permission and reason, dispatched request, vendor-reported targets, measured module states and estimated chassis response separately with validity and timestamps. Phoenix setControl returning void supplies no acceptance evidence. Report unavailable targets as unknown. Use structured events for timing. Tag logs with unique run ID, time when available, build, stack, configuration digest, battery, stage and profile. Reproduce decisions from original profile and timestamps, reject incompatible replay schemas explicitly.
+**OBS-05 • Evidence chain.** Record raw demand, shaped demand, permission and reason, dispatched request, vendor-reported targets, measured module states and estimated chassis response separately with validity and timestamps. Phoenix setControl returning void supplies no acceptance evidence. Report unavailable targets as unknown. Use structured events for timing. Tag logs with unique run ID, time when available, build, stack, profile revision, battery, stage and profile. Reproduce decisions from original profile and timestamps, reject incompatible replay schemas explicitly.
 
 **OBS-06 • Storage.** Check board-specific [storage risks](https://github.com/wpilibsuite/SystemcoreTesting) and [logging limitations](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/AdvantageKit.md) before choosing media. On affected early units avoid unreliable USB media. Do not depend on match metadata or delayed console output. Measure bytes/minute, estimate remaining minutes and verify retrieval across clean shutdown and restart. Test missing/full media using a controlled fixture without endangering existing logs.
 
 ## 7. Acceptance and build sequence
 
-Apply PWR-06 at each applicable stage. For each row record requirement IDs, profile revision, commit, operator, date, expected and actual result, log location and pass/fail. A desktop pass never signs off physical motion. Numeric checkout targets are initial team review targets, not league rules.
+Use this table as the practical checklist. Apply PWR-06 where relevant. Record profile, build, operator and date once per session. For each stage record pass or hold, the result, next action and a link to supporting measurements or logs. Reuse existing evidence. A desktop pass never signs off physical motion. Numeric checkout targets are initial team review targets, not league rules.
 
 | Stage | Test and evidence required to advance |
 |---|---|
@@ -405,12 +317,14 @@ Apply PWR-06 at each applicable stage. For each row record requirement IDs, prof
 | C • Module checkout | Secure chassis, clear wheels, assign one control owner. Verify applied hardware protection, independent cutoff and reviewed jog bounds before motion. Use supported vendor tools under supervision for individual motor checks. Align forward using vendor procedure, record offsets and verify after reboot. Check drive/steer signs and gyro mounting. Target settled steering error ≤3°. |
 | C2 • Secured integrated fixture | End vendor control and verify exclusive application ownership, physical disable access, wheels clear and reviewed low-energy test bounds. Complete TEST-02 before floor motion. |
 | D • Integrated checkout | Verify stop and rearm before floor tests. Use a clear area and spotter. Start at reduced demand, measure floor stopping distance and abort if bounds fail. At checkout limits test forward, left, CCW, diagonal, POV and Y reset. At 90° yaw verify field forward remains fixed. Exercise both alliance references in simulation. Confirm no motion in Auto/Test. |
-| E • Characterize | Measure wheel radius, 3 m straight run and return after 360° turn. Initial targets ≤5% distance error and ≤3° heading error. Log steering response, acceleration, braking, supply sag, peak currents, bus utilization and thermal behavior. When changing radius or other operational settings, reissue a restricted permit under CFG-12, repeat affected fixture and Checkout tests, then verify distance using the final settings before advancing. Review before raising caps. |
+| E • Characterize | Measure wheel radius, 3 m straight run and return after 360° turn. Initial targets ≤5% distance error and ≤3° heading error. Log steering response, acceleration, braking, supply sag, peak currents, bus utilization and thermal behavior. When changing radius or other operational settings, restore restricted limits under CFG-12, repeat affected fixture and Checkout tests, then verify distance using the final settings before advancing. Review before raising caps. |
 | F • Practice | Repeat under normal limits with representative logging. Compare outputs with replay. Demonstrate driver diagnosis and rollback to the archived build. Record unresolved issues and obtain driver and mentor sign-off. |
 
 **REL-01** Archive executable, configuration, dependency locks, clean/dirty Git state, image, firmware, logs and rollback procedure per robot. Rehearse restoring the last known good matching profile with robot disabled and verify identity before enable.
 
-**TEST-01 • Production path.** Run the same controller bindings, default command, safety logic and final IO dispatch as deployment with fake IO. Demonstrate a valid DEV drive request reaches the adapter. Test incomplete and conflicting profiles, replacement invalidation, missing packaged data, wrong identity, harmless extras, single-corner loss and reboot. Select Normal, wait 500 disabled cycles, enable and verify persistence. Test DEV reset once, COMP retention, held and simultaneous bumpers, X-lock release with deflected sticks, precision release, POV precedence and heading reset. Test stale requests and missing diagnostics independently. Replay must match discrete decisions exactly and continuous application requests within 0.000001 SI units for the same logged samples. Test absent and outdated permits, invalid caps, rejected Full, fixture ceilings and restored old packages after replacement. Replay disabled selection through enable, interruption and rearm at accelerated speed without a live HID or wall clock. Detect a dropped cycle. Record unit, integration, simulation, replay and physical results separately.
+**TEST-01 • Production path.** Run the same controller bindings, default command, safety logic and final IO dispatch as deployment with fake IO. Demonstrate a valid DEV drive request reaches the adapter. Test incomplete and conflicting profiles, replacement invalidation, missing packaged data, wrong identity, harmless extras, single-corner loss and reboot. Select Normal, wait 500 disabled cycles, enable and verify persistence. Test DEV reset once, COMP retention, held and simultaneous bumpers, X-lock release with deflected sticks, precision release, POV precedence and heading reset. Test stale requests and missing diagnostics independently. Replay must match discrete decisions exactly and continuous application requests within 0.000001 SI units for the same logged samples. Test absent and stale approvals, invalid caps, rejected Full, fixture ceilings and restored old packages after replacement. Replay disabled selection through enable, interruption and rearm at accelerated speed without a live HID or wall clock. Detect a dropped cycle. Record unit, integration, simulation, replay and physical results separately.
+
+**Setup cases for TEST-01.** Run Foundation with a blank DEV profile and no hardware questions. Use the same synthetic chassis for manual entry and a representative supported constants export. Compare geometry, device mapping, offsets, signs, units and requests. Include a valid zero and false. Reject a swapped corner against known mapping, ambiguous units, duplicate device address, stale calibration and unsupported bus. A partial import must preserve established values and identify gaps. Test wrong target, settings changed after approval, a cosmetic-only rebuild and a disconnected optional PDH. No case may silently raise limits.
 
 **TEST-02 • Physical sign-off.** In C identify each motor and encoder physically by corner, inspect magnet, record raw forward reading, positive direction, offset convention and single applying layer. Check a known quarter turn and cold restart. In C2 confirm applied settings, no startup movement, positive wheel direction, strafe, tangential rotation and coupling compensation during pure steering. Under approved fixture procedures, check each applicable SAFE-07 event separately from nonzero translation and from nonzero rotation where supported. Test POV exits from forward and reverse translation only. Verify both drive and steering neutral on POV release, redirection or stick deflection. Test eligible X preemption separately under DRV-06 with active steering when healthy. For each event record fault onset or release time, source time, last valid request, measured output removal, coast duration, preapproved bound and result. Missing evidence or failed bound blocks D. For ordinary stick release measure the ramp to zero drive and verify continued azimuth hold instead of requiring steering output removal. For faults measure removal on both axes. Record electrical and physical stops separately. Repeat after relevant changes.
 
@@ -440,7 +354,7 @@ Apply PWR-06 at each applicable stage. For each row record requirement IDs, prof
 
 ## 9. Review traceability
 
-The entries below map the 22 v1.5 final review scenarios to their primary v1.9 requirements. They track specification coverage only. Record implementation and hardware evidence separately.
+The entries below map the 22 v1.5 final review scenarios to their primary v2.0 requirements. They track specification coverage only. Record implementation and hardware evidence separately.
 
 | Review case | Concern | Primary requirement |
 |---|---|---|
@@ -449,7 +363,7 @@ The entries below map the 22 v1.5 final review scenarios to their primary v1.9 r
 | A03 | Physical corner verification | TEST-02 |
 | A04 | Heading recovery | DRV-10 |
 | A05 | Stale inputs and resets | SAFE-03, SAFE-04, SAFE-08 |
-| A06 | Independent chassis identity | CFG-11 |
+| A06 | Target check | CFG-11 |
 | A07 | Blocking configuration | SAFE-08 |
 | B01 | Driver perspective | DRV-10 |
 | B02 | Stopping distance | DRV-09 |
@@ -464,5 +378,5 @@ The entries below map the 22 v1.5 final review scenarios to their primary v1.9 r
 | C04 | Dispatch evidence | OBS-05 |
 | C05 | Storage continuity | OBS-06 |
 | C06 | Independent simulation and replay | SIM-02, OBS-07 |
-| C07 | Configuration interview | CFG-04 |
+| C07 | Minimal setup | CFG-04 |
 | C08 | Student and competition handoff | TEST-04 |
