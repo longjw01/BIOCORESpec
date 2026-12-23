@@ -1,6 +1,6 @@
 # Building the SystemCore drivetrain in eight milestones
 
-Use this workflow in the robot implementation project after [setup](../README.md). M0–M7 organize software work. The spec’s “First milestone” describes the eventual physical demonstration. The [SystemCore specification](../2027-SystemCore-Foundation-v2.0.md) §7 defines commissioning stages A–F, including C2. **M7 prepares the software package. Student handoff needs separate TEST-04 evidence. Only the commissioning process can authorize robot motion.**
+Use this workflow in the robot implementation project after [setup](../README.md). M0–M7 organize software work. The spec’s “First milestone” describes the eventual physical demonstration. The [SystemCore specification](../2027-SystemCore-Foundation-v2.1.md) §7 defines commissioning stages A–F, including C2. **M7 prepares the software package. Student handoff needs separate TEST-04 evidence. Only the commissioning process can authorize robot motion.**
 
 ## Choose a delivery
 
@@ -26,13 +26,24 @@ Build the [robot documentation](coding-guidelines.md#8-leave-the-next-student-a-
 
 Start with the documents in `docs/biocore/` and the source commit in `docs/biocore/REVISION`. Read the specification and guidelines. Inspect existing software, equipment records and available CFG-04 inputs. Foundation runs with no physical answers. For hardware, use the [worksheet](drive-worksheet.md) and [guide](measurement-guide.md). Start a requirement map separating desktop tests from measurements that need a robot.
 
-For an empty project, use the [VS Code project wizard](../README.md#3-start-development) to create a separate test project for M0. Open its folder containing `gradlew.bat` and choose **Terminal → New Terminal**. Before running a template, check the Gradle wrapper, installed Java compiler and runtime against the chosen release. Confirm a command-based project for Team 4564, including team preferences and the deploy target. A vendor example can use a different team number or omit the scheduler entirely. Exclude the pinned bundle from formatting and generation. Compare it with the source commit after project creation and after the build.
+Open the [already built project](../README.md#check-the-project). Use the new project for the probe or an isolated copy if it contains working code. Verify the wrapper, JDK, team 4564, SystemCore target and the [selected stack](../README.md#what-to-install). Check that Commands v2 is present and its scheduler runs exactly once per cycle. Keep the bundled design outside formatting and generation. Compare it to its source commit after building.
+
+**Finish the vendor setup.** Confirm one Phoenix manifest and one AdvantageKit manifest under `vendordeps`. Follow the selected release's [AdvantageKit instructions](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/AdvantageKit.md). Use the matching SkeletonTemplate ZIP as a reference for the annotation processor, logger setup and SIM versus replay launch settings. Preserve the command template, team and target. The sample uses team 6328 and disables the simulator GUI by default. Never overwrite the project with the sample.
+
+For the Alpha 7 Groovy build, if the processor is absent, add this inside the existing `dependencies` block once. Retain the WPILib processor. Adjust the path if the installed manifest name differs.
+
+```groovy
+def akitJson = new groovy.json.JsonSlurper().parse(file("vendordeps/AdvantageKit.json"))
+annotationProcessor "org.littletonrobotics.akit:akit-autolog:$akitJson.version"
+```
+
+Keep one `LoggedRobot` lifecycle with the real command scheduler. Verify generated inputs compile. Use the VS Code simulation extension selector to enable **Sim GUI** for interactive driving and disable all HAL simulation extensions during replay. Confirm the project actually starts. In the checked Alpha 7 sample, Gradle shortened `simulateJava` to `simulateExternalJava`, which prepared launch settings and exited. A successful Gradle task alone cannot demonstrate an interactive session.
 
 Record SAFE-05 feasibility under SYS-05 before choosing the production path. Identify unresolved expiration and restart behavior as a hardware hold. Use SYS-02 through SYS-05 to check official releases and run a small compatibility probe. Build, launch simulation, record and replay a log, inspect packaging and repeat the clean build offline. **Exit when** the team can reproduce the selected desktop stack, explain rejected combinations and identify exactly which target checks remain open. Record versions and results.
 
 ### If Gradle or Java fails before compilation
 
-Run these checks from the **robot project**. Open `build.gradle` for the required Java version and `gradle/wrapper/gradle-wrapper.properties` for the distribution URL. The alpha 7 example uses JDK 25 and Gradle 9.4.1. Follow your selected template when its versions differ.
+Run these checks from the **robot project**. Open `build.gradle` for the required Java version and `gradle/wrapper/gradle-wrapper.properties` for the distribution URL. Compare with the [desktop baseline](../README.md#what-to-install) or the existing project’s verified pins.
 
 1. In the VS Code PowerShell terminal, run `java -version`, `javac -version` and `.\gradlew.bat --version` from the robot project root. A missing `javac` means the compiler is unavailable on your path. Select the full matching JDK from the WPILib installation or a trusted JDK distributor. Set `JAVA_HOME` to its root and put its `bin` first on PATH. Match the IDE's Gradle JVM. Reopen the terminal and verify both launcher and daemon versions.
 2. If the wrapper cannot download Gradle, check the exact distribution URL and its redirects from the same network. A browser or curl can succeed while Java fails. On a network requiring a proxy, use the [Gradle proxy settings](https://docs.gradle.org/current/userguide/networking.html) in the **user's** Gradle home. Set both HTTP and HTTPS proxy hosts and ports as appropriate. Use the approved Java trust store for certificate errors. Never disable certificate checks or commit private network settings.
@@ -46,11 +57,15 @@ Use the UNREVIEWED defaults in SAFE-03 for desktop fixtures only. Test rejection
 
 Implement the DEV profile, validation, concise missing-item messages and packaging checks in CFG-01 through CFG-12. **Exit when** an incomplete DEV profile builds and reports missing fields safely, a mismatched package fails closed, and tests prove that zero, false and unknown remain distinct. Show that the packaged program starts from an empty working directory.
 
-## M2 — Prove one desktop control path
+## M2 — First interactive drive
 
-Use M1’s project and a separate synthetic SIM fixture. Follow one forward stick request through the actual binding, default command, final safety check and fake device adapter. Use a scripted clock. Log the inputs, decision reason and dispatched request.
+Build the smallest forward and reverse path using the production binding, command, Drive gate and SIM adapter. Follow SIM-01. Keep the physics work for M5. Use raw controller values to avoid applying a library deadband twice. Map a keyboard alternative into the same simulated controller path. Never add a bypass for keyboard input.
 
-Before expanding the example, pass the [complexity review](coding-guidelines.md#complexity-review). Run the [DRV-04 example](coding-guidelines.md#example-acceptance-sequence-for-systemcore-drv-04). Also interrupt the command under demand and show that holding forward cannot restart motion. Demonstrate the incomplete DEV case alongside the successful SIM case. **Exit when** repeatable tests show success, inhibition and recovery at the adapter and independent review clears the example for reuse.
+1. Use a scripted clock and synthetic inputs for the [DRV-04 example](coding-guidelines.md#example-acceptance-sequence-for-systemcore-drv-04). Test interruption, held demand and later recovery. Keep incomplete DEV inhibited.
+2. Document the exact port mapping, keys, launch profile and how to open the Drive view in the robot README. Show motion from modeled state, requested versus simulated speed and the current blocking reason. Make the GUI useful without connected hardware.
+3. Run [First successful drive](../README.md#first-successful-drive) under TEST-01. Have a fresh reader reproduce it. If headless, finish the automated tests, record the live check as pending and leave the exact steps for the team's laptop.
+
+**Exit when** the scripted checks, visible drive exercise, independent reader exercise and [complexity review](coding-guidelines.md#complexity-review) pass. Keep dependent acceptance pending until then. Continue unrelated work. This demonstration does not complete stage A.
 
 ## M3 — Complete drivetrain and driver controls
 

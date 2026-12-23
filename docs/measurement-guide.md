@@ -1,6 +1,6 @@
 # How to measure and configure the drivetrain
 
-[Worksheet](drive-worksheet.md) · [Fillable PDF](drive-worksheet.pdf) · [Safety and commissioning](../2027-SystemCore-Foundation-v2.0.md#7-acceptance-and-build-sequence)
+[Worksheet](drive-worksheet.md) · [Fillable PDF](drive-worksheet.pdf) · [Safety and commissioning](../2027-SystemCore-Foundation-v2.1.md#7-acceptance-and-build-sequence)
 
 For desktop simulation you can leave every field blank. For hardware, print one sheet or save a filled copy in the robot project. Keep the original template in the pinned bundle unchanged. If you have generated constants for this exact chassis, give them to the programmer and fill only the gaps.
 
@@ -27,7 +27,7 @@ The dots are the vertical axes the modules turn around. Locate the center of eac
 
 **Example only.** A centered 24 in wheelbase and 22 in track give FL (+12, +11) in and BR (−12, −11) in. Multiply inches by 0.0254 or divide millimeters by 1,000 for meters. For centered rectangles compare imported positions with half the measured spacings. For other layouts compare each signed position from the chosen origin. Never halve a corner coordinate twice.
 
-Check the module label, installed gear option and wheel against [the design](../2027-SystemCore-Foundation-v2.0.md#3-hardware-and-starting-settings). The nominal wheel radius is half the outside tread diameter. Use the design value if confirmed. Effective rolling radius comes later at stage E.
+Check the module label, installed gear option and wheel against [the design](../2027-SystemCore-Foundation-v2.1.md#3-hardware-and-starting-settings). The nominal wheel radius is half the outside tread diameter. Use the design value if confirmed. Effective rolling radius comes later at stage E.
 
 ## 2. Match devices to corners
 
@@ -63,4 +63,4 @@ The programmer can map a supported export such as `TunerConstants.java` once in 
 
 ## 5. Finish checkout with the team
 
-Follow [stages A–F](../2027-SystemCore-Foundation-v2.0.md#7-acceptance-and-build-sequence) in order, including C2 before floor tests. At stage E, compare a straight measured run with wheel rotation. Effective radius in meters equals travel in meters divided by wheel rotation in radians after gearing and coupling correction. Repeat and investigate slip. Recheck affected tests after changes. Leave mass, inertia, frame dimensions and detailed power-channel mapping until a feature needs them.
+Follow [stages A–F](../2027-SystemCore-Foundation-v2.1.md#7-acceptance-and-build-sequence) in order, including C2 before floor tests. At stage E, compare a straight measured run with wheel rotation. Effective radius in meters equals travel in meters divided by wheel rotation in radians after gearing and coupling correction. Repeat and investigate slip. Recheck affected tests after changes. Leave mass, inertia, frame dimensions and detailed power-channel mapping until a feature needs them.

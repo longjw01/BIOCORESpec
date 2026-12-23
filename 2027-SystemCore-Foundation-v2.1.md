@@ -1,6 +1,6 @@
-# Team 4564 • SystemCore drivetrain foundation v2.0
+# Team 4564 • SystemCore drivetrain foundation v2.1
 
-**Adopting v2.0 from v1.9.** CFG-01 through CFG-12 and HW-01 through HW-04 replace the full interview, field ledger, generated report and separate stage file with one chassis profile and a short commissioning checklist. Use existing measurements and reviewed calibration evidence. Resolve differences against the installed hardware, retire old permissions and start with motion off. Run the migration cases under TEST-01 and repeat affected physical checks before restoring limits. SAFE-01, SAFE-03, OBS-05 and §7 use the simpler records. The drive, stop, current and rearm rules still apply.
+**Adopting v2.1 from v2.0.** SYS-01 and SYS-03 move project creation and the starter build ahead of the design copy. SIM-01 and TEST-01 add an interactive M2 demonstration before full simulation. Keep existing projects and their pins. Verify the stack under SYS-05, add any missing SIM display and input mapping, then run both scripted and interactive M2 checks. Hardware limits and approvals remain unchanged.
 
 **First build — development chassis.** Students should be able to take an unwired chassis from a desktop simulation to a measured drive test, diagnose an unexpected move from a log, then reuse the software on another chassis. This is a design specification. No physical tests are claimed.
 
@@ -60,7 +60,7 @@ Use the most restrictive applicable translational, angular and wheel limits. Dis
 
 ## 2. Platform and compatibility
 
-**SYS-01** Start from a matching SystemCore WPILib Java command-based template. Target Java 25 subject to the selected release. Use Phoenix 6 native swerve, WPILib commands, AdvantageKit, AdvantageScope and a compatible Elastic driver view. Use WPILib REV PDH access where supported. Require REVLib only for an actual dependency. No camera, mechanism, path library or operator controller is required.
+**SYS-01** Create and build the matching SystemCore WPILib Java command-based project before copying the design. For existing projects verify the root and build before introducing changes. Target Java 25 subject to the selected release. Use Phoenix 6 native swerve, WPILib commands, AdvantageKit, AdvantageScope and a compatible Elastic driver view. Use WPILib REV PDH access where supported. Require REVLib only for an actual dependency. No camera, mechanism, path library or operator controller is required.
 
 **SYS-02** Before committing to a hardware stack, document the compatible SystemCore image, FIRST Driver Station, JDK, WPILib, GradleRIO, Phoenix, device firmware, AdvantageKit processor/runtime and viewing tools. Pin the tested set with the build. Use a minimal probe to verify clean build, simulation, replay and a disabled target boot before enabling real outputs. If a matching combination is unavailable, identify the blocked feature and continue independent desktop work. Never combine incompatible alpha and beta packages.
 
@@ -68,17 +68,7 @@ The [2027 beta release](https://github.com/wpilibsuite/allwpilib/releases/tag/v2
 
 ### Release checkpoint • SYS-03
 
-Release checkpoint for WPILib Beta 1. WPILib, SystemCore OS, AdvantageKit and the SystemCore compatibility matrix rechecked 2026-12-22. Recheck before selecting a build. Versions in separate rows do not establish joint compatibility.
-
-| Source | Latest observed relevant release | Consequence |
-|---|---|---|
-| [WPILib](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.1-1.0-beta) | 2027.1-1.0-beta | Requires matching 2027.1.0-beta image and FIRST DS. Alpha 8 vendordeps incompatible. |
-| [SystemCore OS](https://github.com/LimelightVision/systemcore-os-public/releases) | 2027.1.0-beta-release-271 and alpha-441 builds | Match the physical board revision and software family. |
-| [Phoenix SystemCore](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/CTR-Phoenix.md) | 26.70.0-alpha-2 | Vendor notes identify WPILib alpha 7. Verify separate device firmware matrix. |
-| [AdvantageKit](https://github.com/Mechanical-Advantage/AdvantageKit/releases) | 27.0.0-alpha-7 | Verify runtime and processor together. |
-| [AdvantageScope](https://github.com/Mechanical-Advantage/AdvantageScope/releases) and [Elastic](https://github.com/Gold872/elastic-dashboard/releases) | 27.0.0-beta-1 and 2027.0.0-beta1 respectively | Validate actual log and live widget compatibility separately. |
-
-At the Beta 1 review the matrix lacked matching Phoenix 6, AdvantageKit and REVLib releases. Hold that combination until SYS-05 is satisfied. This snapshot does not pin future builds. A candidate for supported test hardware is WPILib alpha 7 with matching alpha DS, image revision 14–18 subject to board and vendor restrictions, and the alpha libraries above. Never downgrade a production controller on this basis. For any stack verify the selected release’s field frame, lifecycle, timestamps and port APIs. No assumed beta axes on alpha.
+Use the [README version table](README.md#what-to-install) as the single desktop baseline. The [compatibility matrix](https://github.com/wpilibsuite/SystemcoreTesting) lists both libraries for Alpha 7 and lacks a joint Beta 1 set at the recorded check. The [AdvantageKit skeleton](https://github.com/Mechanical-Advantage/AdvantageKit/releases/tag/v27.0.0-alpha-7) plus Phoenix built offline on Linux with cached dependencies. The skeleton alone lacks the command scheduler and drive implementation. This check covers neither Windows operation nor the installed controller. Preserve the team's tested project pins until a successor passes SYS-05. Check [SystemCore OS](https://github.com/LimelightVision/systemcore-os-public/releases), board revision and matching Driver Station before any hardware work. Never apply beta field axes by assumption to alpha.
 
 **SYS-04** Record source URLs, exact versions and evidence for dependency resolution, clean build, packaged profile, desktop launch, replay, disabled target boot, native CAN discovery and retrieved log. Keep unsupported combinations out of deployment. Run a minimal disabled target probe before integrated hardware work. Missing target access leaves hardware steps pending without blocking desktop development.
 
@@ -296,7 +286,11 @@ Adjust only approved discretionary starts or ramps. On missing data use a valida
 
 Recompute button edges, profile selection, shaping, reference changes, timers, permission, stop reasons and final requests. Never feed back recorded answers or reload state each cycle. Missing starting state, incompatible inputs or a dropped cycle invalidates the comparison. No recreation of controller boot, WPILib scheduling or vendor estimation is required. Test actual bindings, scheduling, interruptions and dispatch separately under TEST-01.
 
-**SIM-01** SIM has its own labeled synthetic geometry and battery. Model steering response, wheel dynamics, chassis motion, encoder and gyro measurements, approximate current and voltage sag. Commands must not directly become measurements. Inject sensor dropout, stalls, disconnected controllers and bad configuration. Document model limitations.
+**SIM-01 • First movement at M2.** Provide an interactive desktop-only forward and reverse drive using the real binding, default command, Drive safety gate and SIM adapter. Support controller port 0 and a documented keyboard alternative through the same input path. Use a simple time-stepped motion model with synthetic geometry and separate speed and position state. Advance position from simulated speed and elapsed time. Show a labeled robot marker in a visible Drive view, simulated speed, final request, mode and Ready or blocking reason. Keep the marker in view for both directions. Never map the stick directly to the graphic, bypass rearm, open hardware or feed truth pose to an estimator.
+
+**Progression.** Expand the same path through M3–M4 to four modules, heading and fault recovery. Complete SIM-02 at M5. Earlier checks prove only the implemented scope.
+
+**M5 physics.** SIM has its own labeled synthetic geometry and battery. Model steering response, wheel dynamics, chassis motion, encoder and gyro measurements, approximate current and voltage sag. Commands must not directly become measurements. Inject sensor dropout, stalls, disconnected controllers and bad configuration. Document model limitations.
 
 **OBS-04** All application decisions read logged immutable snapshots, including actual time deltas, tunables, raw button levels, configuration and health. No live clock, asynchronous mutable state or vendor reads in replay decisions. Log observed values separately from requests. Over 5 minutes of representative load report loop median, p99, maximum, missed deadlines, CAN utilization, errors, storage growth and dropped samples. Initial DEV acceptance targets are p99 application execution below 20 ms, no consecutive overruns and no missing control samples with healthy storage. Repeat with simulated failed storage and disconnected viewers. Verify control remains responsive, issue one persistent warning and avoid blocking retries.
 
@@ -322,7 +316,9 @@ Use this table as the practical checklist. Apply PWR-06 where relevant. Record p
 
 **REL-01** Archive executable, configuration, dependency locks, clean/dirty Git state, image, firmware, logs and rollback procedure per robot. Rehearse restoring the last known good matching profile with robot disabled and verify identity before enable.
 
-**TEST-01 • Production path.** Run the same controller bindings, default command, safety logic and final IO dispatch as deployment with fake IO. Demonstrate a valid DEV drive request reaches the adapter. Test incomplete and conflicting profiles, replacement invalidation, missing packaged data, wrong identity, harmless extras, single-corner loss and reboot. Select Normal, wait 500 disabled cycles, enable and verify persistence. Test DEV reset once, COMP retention, held and simultaneous bumpers, X-lock release with deflected sticks, precision release, POV precedence and heading reset. Test stale requests and missing diagnostics independently. Replay must match discrete decisions exactly and continuous application requests within 0.000001 SI units for the same logged samples. Test absent and stale approvals, invalid caps, rejected Full, fixture ceilings and restored old packages after replacement. Replay disabled selection through enable, interruption and rearm at accelerated speed without a live HID or wall clock. Detect a dropped cycle. Record unit, integration, simulation, replay and physical results separately.
+**TEST-01 • First drive.** At M2 run the [README exercise](README.md#first-successful-drive) and scripted tests through the same final adapter. Verify forward and reverse displacement, stop on release, immediate neutral on disable, held-input rejection and recovery. Confirm a forced veto prevents fresh acceleration despite nonzero input. Distinguish simulated coast from retained commands. Record platform, launch steps, input mapping, visible result and test evidence. Mark interactive verification pending if only automated tests ran.
+
+**Production path through stage A.** Run the same controller bindings, default command, safety logic and final IO dispatch as deployment with fake IO. Demonstrate a valid DEV drive request reaches the adapter. Test incomplete and conflicting profiles, replacement invalidation, missing packaged data, wrong identity, harmless extras, single-corner loss and reboot. Select Normal, wait 500 disabled cycles, enable and verify persistence. Test DEV reset once, COMP retention, held and simultaneous bumpers, X-lock release with deflected sticks, precision release, POV precedence and heading reset. Test stale requests and missing diagnostics independently. Replay must match discrete decisions exactly and continuous application requests within 0.000001 SI units for the same logged samples. Test absent and stale approvals, invalid caps, rejected Full, fixture ceilings and restored old packages after replacement. Replay disabled selection through enable, interruption and rearm at accelerated speed without a live HID or wall clock. Detect a dropped cycle. Record unit, integration, simulation, replay and physical results separately.
 
 **Setup cases for TEST-01.** Run Foundation with a blank DEV profile and no hardware questions. Use the same synthetic chassis for manual entry and a representative supported constants export. Compare geometry, device mapping, offsets, signs, units and requests. Include a valid zero and false. Reject a swapped corner against known mapping, ambiguous units, duplicate device address, stale calibration and unsupported bus. A partial import must preserve established values and identify gaps. Test wrong target, settings changed after approval, a cosmetic-only rebuild and a disconnected optional PDH. No case may silently raise limits.
 
@@ -354,7 +350,7 @@ Use this table as the practical checklist. Apply PWR-06 where relevant. Record p
 
 ## 9. Review traceability
 
-The entries below map the 22 v1.5 final review scenarios to their primary v2.0 requirements. They track specification coverage only. Record implementation and hardware evidence separately.
+The entries below map the 22 v1.5 final review scenarios to their primary v2.1 requirements. They track specification coverage only. Record implementation and hardware evidence separately.
 
 | Review case | Concern | Primary requirement |
 |---|---|---|

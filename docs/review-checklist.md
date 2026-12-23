@@ -1,6 +1,6 @@
 # Independent review checklist
 
-Use this procedure to decide whether a software milestone is ready. Keep the review record in the pull request or test report. **Software acceptance never authorizes motion.** The [SystemCore specification](../2027-SystemCore-Foundation-v2.0.md) governs commissioning and motion limits.
+Use this procedure to decide whether a software milestone is ready. Keep the review record in the pull request or test report. **Software acceptance never authorizes motion.** The [SystemCore specification](../2027-SystemCore-Foundation-v2.1.md) governs commissioning and motion limits.
 
 ## When to review
 
@@ -12,7 +12,7 @@ Use this procedure to decide whether a software milestone is ready. Keep the rev
 
 One review can cover overlapping milestones. Choose a student, mentor or separate coding agent who did **neither the design nor the implementation** of the change. If none is available, record **REVIEW PENDING**. Continue independent work and hold the affected milestone.
 
-At M0 check requirements and tool evidence. At M1 obtain an independent architecture review before scaling the design. At M2 perform the first full reader exercise and independent [complexity review](coding-guidelines.md#complexity-review). During M3–M5 combine overlapping reviews of new behavior. At M6 independently audit every requirement. At M7 check the integrated handoff. Pending review blocks acceptance and copying the affected pattern. The author can still prepare independent work.
+At M0 check requirements and tool evidence. At M1 obtain an independent architecture review before scaling the design. At M2 reproduce the [first drive](../README.md#first-successful-drive), check disable and held-input recovery, then perform the first full reader exercise and independent [complexity review](coding-guidelines.md#complexity-review). During M3–M5 combine overlapping reviews of new behavior. At M6 independently audit every requirement. At M7 check the integrated handoff. Pending review blocks acceptance and copying the affected pattern. The author can still prepare independent work.
 
 ## Run the review
 

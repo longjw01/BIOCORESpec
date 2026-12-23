@@ -2,7 +2,13 @@
 
 Each of our four swerve modules has one motor to turn the wheel and one to drive it. The robot can slide sideways, spin in place or do both together.
 
-## Try one move in simulation
+## First drive at M2
+
+Follow [First successful drive](../README.md#first-successful-drive) after M2 is built. You can move forward and backward, see a marker move and test what happens when you disable. This simple model cannot predict physical stopping distance.
+
+## Try turning after Foundation
+
+Use this exercise once M3–M4 controls and simulated heading are available. M5 adds the full physics and replay checks.
 
 1. Choose Checkout. Enable teleop with the sticks centered and the controls released. Healthy, fresh neutral input must last at least a quarter second before the robot will accept a new move.
 2. Push the left stick forward. The robot builds speed toward the Checkout limit. Use the right stick to turn while still pushing forward. The robot keeps moving in the same direction across the floor as its nose turns.
@@ -23,4 +29,4 @@ About every 20 milliseconds the program reads the controller and sensors. A comm
 
 If a controller disconnects, the robot must stop requesting motion. Reconnecting with the stick held cannot restart it. Check the first blocking reason on the Driver Station. In the log, compare what the driver asked for, what Drive allowed and what the wheels measured. A zero request alone cannot prove a physical stop.
 
-Read [the specification](../2027-SystemCore-Foundation-v2.0.md) for exact controls and fault recovery. Real driving requires the team’s commissioning checks in section 7.
+Read [the specification](../2027-SystemCore-Foundation-v2.1.md) for exact controls and fault recovery. Real driving requires the team’s commissioning checks in section 7.
