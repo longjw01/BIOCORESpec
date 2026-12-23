@@ -1,14 +1,32 @@
-# Coding guidelines for Team 4564’s SystemCore robot
+# Team 4564 robot coding guidelines
 
-These guidelines adapt [VectorSpec’s coding guidelines](https://github.com/longjw01/VectorSpec/blob/main/docs/coding-guidelines.md) for the [SystemCore drivetrain foundation v1.7](../2027-SystemCore-Foundation-v1.7.md). They apply to students, mentors and coding agents working on the robot implementation.
+**For students, mentors and coding agents**
 
-**The spec controls robot behavior, architecture, units, limits and acceptance.** Use this guide to make the implementation understandable and testable. If a requirement conflicts with the installed libraries or another requirement, record the affected IDs, evidence, impact and proposed resolution in the implementation’s `DEVIATIONS.md`. Keep affected motion inhibited and continue independent work. Resolve behavioral changes in the spec before relying on them.
+Write for a high-school sophomore who knows variables, loops, conditionals, methods and classes. Assume this is their first season using WPILib. A student should be able to predict what the robot will do, find the line that decides it, and safely change one behavior in simulation.
 
-**Must** marks a review requirement. **Should** marks a preference that can be set aside with a reason in the review. Prioritize safety, correct behavior, student understanding and ease of change, in that order.
+These are team-wide guidelines. Examples use [SystemCore v1.7](../2027-SystemCore-Foundation-v1.7.md). The selected robot specification governs behavior, safety, architecture and acceptance. Keep project-specific values there and in the approved configuration. If a requirement conflicts with another rule, show the conflict, keep affected motion inhibited and continue independent work. Never quietly change behavior to simplify code.
 
-## 1. Make one action easy to follow
+**Must** marks a condition for accepting the affected work. **Should** is a preference. Explain exceptions briefly in review. A requirement to keep code understandable never excuses deleting safety checks or hiding failures.
 
-Start with a question a driver might ask. *I pushed forward. Why did the robot stay still?* A student should be able to follow the answer from the controller sample through the decision to the final output and measured response.
+## 1. Start with a working example
+
+Before building several subsystems or copying a design across the robot, implement one small behavior through the real software path on a computer. Write the following five answers in the change description. A few lines are enough.
+
+| Question | Example for a driver pushing forward |
+|---|---|
+| What should the driver see? | Once armed in Checkout, full forward ramps toward the allowed speed. |
+| What could prevent it? | The controller reconnected with the stick held. |
+| Who makes the decision? | Drive checks whether the driver has returned to neutral before allowing motion. |
+| What reaches the hardware boundary? | The fake adapter receives neutral until the required fresh inputs and new request arrive. |
+| How can a student prove it? | Reproduce the sequence with a fake clock and inspect the decision reason and the recorded output. |
+
+**Must** exercise the real binding, command, final safety decision and fake device adapter. Show successful action, rejection, recovery and interruption. Write the teaching comments and one readable test with this example. Apply the reader exercise in §6 before repeating the design. The author must use a separate reviewer under §6. Record a student exercise separately when students are available.
+
+Keep edits focused. For a bug, reproduce it first. For a refactor, capture existing behavior before moving code. If the old behavior is wrong, explicitly separate the correction from the cleanup so reviewers can tell which results should change.
+
+## 2. Make the decision easy to find
+
+For the SystemCore example, IO means the input/output code that reads devices and sends requests. A fake adapter records what the program would send without operating hardware.
 
 ```mermaid
 flowchart TD
@@ -25,48 +43,103 @@ flowchart TD
 
 This is a responsibility map. The implementation README must use the project's actual class names. A measurement comes from feedback and may arrive later than the request.
 
-| Responsibility | Code boundary | Review question |
-|---|---|---|
-| Connect controls | RobotContainer and ordinary WPILib commands | Does the default command require Drive? |
-| Make decisions | Small Java methods with explicit inputs, elapsed time and previous state | Can a student reproduce this decision with fake data? |
-| Authorize outputs | Drive owns the final check and dispatch | What happens this cycle if the command disappears? |
-| Communicate with devices | Real input/output (IO) adapters and their hardware setup | Can simulation or replay open a motor controller by accident? |
-| Explain the result | AdvantageKit inputs, outputs and driver alerts | Can we distinguish a rejected request from a motor that failed to respond? |
+### One place answers each question
 
-**Must** keep one writer per actuator. No command, dashboard, logger or helper may bypass Drive. Keep Phoenix device types and vendor setup inside the hardware boundary. Keep generated vendor code isolated and document how to regenerate it. Never put an unreviewed second set of wiring assignments in generated code. Use the installed WPILib lifecycle and one scheduler. Avoid a second event system or a general framework for future mechanisms (SW-01, NEXT-02).
+- **Who owns this motor?** One subsystem owns the actuator. WPILib commands declare which subsystems they need. Commands request actions through their owner. Only the hardware adapter talks to the motor controller.
+- **Who wins when two buttons are held?** One named method or small table expresses priority. Test conflicts in both press orders and on the same input sample. Never rely on which binding was registered first.
+- **What are we trying to do?** Compute a target once from the same set of inputs for that decision. Pass the result to the code that uses it. Give measurements, targets, requests and confirmed device responses distinct names.
+- **Why did it stop?** Record the reason where the decision is made. If a later safety check rejects the request, keep both the original intent and the final reason. The dashboard displays these facts. It must never reconstruct them by running its own version of the rules.
+- **What happens next loop?** Give each timer and remembered state one owner. Show when it starts, clears, expires or survives a mode change. Use a named enum for mutually exclusive steps. Keep independent faults visible together.
 
-**Should** group code by responsibility. A small project can start with `Robot`, `RobotContainer`, `config/`, `drive/`, `drive/io/` and `power/` under its Java package. Keep tests in matching packages. Add a class when it gives a decision, device or state a clear owner. A wrapper that only forwards every call rarely helps a student.
+**Do keep independent protection.** A motor controller's current limit and the application's decision to inhibit a faulted module protect against different failures. They are not duplicate logic. Recheck time-sensitive safety conditions at dispatch. Distinguish a deliberately newer reading from accidentally reading the same source twice.
 
-## 2. Write Java a student can maintain
+### When to add a class
 
-- **Must** name values by meaning and unit, such as `wheelSpeedMetersPerSecond` or `headingRadians`. Use typed quantities where the pinned API supports them. Identify the frame for every velocity and angle crossing a boundary.
-- **Must** use one definition for each threshold and one enum for each set of states or fault codes. Prefer exhaustive switch expressions. Keep simultaneous fault causes separate from the one message displayed to the driver.
-- **Must** explain each handwritten production class briefly. State its responsibility, which hardware or state it owns, relevant signs and zeros, and requirement IDs. Explain why a check exists, especially when removing it might appear harmless.
-- **Should** use short methods, guard clauses, ordinary loops and named intermediate results. Split long methods by decisions a reader can name. Keep a coherent state transition together when splitting it would hide the order of operations.
-- **Should** use the project formatter and the same check in continuous integration. Remove dead branches, stale comments and commented-out code. Keep generated files out of hand-formatting changes.
+Start with a named method in the class that owns the decision. Extract a class when it owns a distinct piece of state, isolates hardware, implements a meaningful calculation that deserves its own tests, or removes duplicated behavior with the same rules. Explain its job in one sentence using robot terms.
 
-For example, a comment on DRV-04 should explain why the robot cares about packet identity.
+| Proposed change | Review decision |
+|---|---|
+| Provide real, simulated and replay versions of drive IO | Keep the boundary. Students can test the same control code without motors. |
+| Add a helper whose only job is copying fields into another object with the same meaning | Remove it unless a real boundary requires the conversion. |
+| Start a sensor record with zeros and fill in missing measurements later | Reject it. Represent missing or stale feedback explicitly at the source. |
+| Merge all decisions into RobotContainer to reduce file count | Keep RobotContainer focused on wiring controls and dependencies together. |
+| Give a one-line angle calculation a named helper with wraparound tests | Keep it if the name explains a sign or frame convention that is easy to get wrong. |
+| Build a generic mechanism framework because the next robot may need it | Wait for a real mechanism and its requirements. |
+
+**Review signal.** If the reader follows several methods that only rename, forward or unpack the same value, try removing one. If a method mixes reading devices, setting priorities, calculating targets and sending outputs, separate those jobs. Neither file count nor line count measures understanding.
+
+## 3. Write Java students can explain
+
+**Use straightforward Java inside WPILib’s command-based structure.** Keep one scheduler. RobotContainer connects controls, commands request actions, and subsystems own outputs. A reader should be able to follow one cycle from top to bottom. If a more advanced Java feature makes the code clearer, show the simpler alternative in review and explain the tradeoff.
+
+- Use ordinary conditionals, loops and named local variables first. Explain unfamiliar WPILib command callbacks where they run. Prefer a direct expression when a chain of streams, nested lambdas or generic types would require a Java lesson to understand a drive decision.
+- Give the main method a clear sequence. Keep helpers close to their caller. Around 25 lines, ask whether the method has two jobs. Above 50 lines or three nested branches, try a simpler version during review. Keep a coherent sequence together if splitting it makes ownership harder to see.
+- Name quantities with units or use typed units. Include the frame when direction matters. Prefer `robotForwardMetersPerSecond`, `headingRadians` and `hasFreshHeading` to `value`, `angle` and `ok`. Explain positive direction and zero at the conversion.
+- Use one home for each hardware assignment, threshold and tunable. Avoid unexplained numbers, strings for states, mutable global flags and speculative options. Format consistently with the project's formatter.
+- Keep safety decisions visible. A helper named `process()` hides the work. A method named `canResumeDrive()` should answer that question without sending a motor request or clearing a fault.
+
+## 4. Comments are part of the implementation
+
+**Teaching comments are required as part of implementation.** Explain the robot first. Teach the Java or library concept needed to follow the next decision. Assume basic Java knowledge. Skip explanations of ordinary assignments and loops.
+
+For example, when introducing a default command, explain that WPILib schedules it when the subsystem is free. That explains why letting go of a different command can bring joystick control back, and why Drive must check for fresh neutral input after interruption.
+
+**Write comments with the code.** Include handwritten tests, simulation, setup and configuration tools. Review comments in the same change. Generated files should have regeneration instructions alongside them.
+
+| Where | What the reader needs |
+|---|---|
+| Top of a handwritten class | What part of the robot it handles, what it owns, and where to look next. Include relevant requirement IDs where behavior is implemented. |
+| A method with surprising effects | What calls it, what it changes, and what happens on failure or interruption. |
+| A control decision | Why the order matters, what physical problem it prevents, and what lets the driver try again. |
+| A calculation or hardware conversion | Units, sign, frame, zero point and the reason for any unusual conversion. |
+| An unfamiliar library feature | A short explanation in team language. Link the version-appropriate official documentation where it helps. |
+| A test with several steps | The driver action or robot failure being recreated and why the final check matters. |
+
+**Example from a reconnect check**
+
+A comment that repeats the code
 
 ```java
-// A cached neutral packet cannot prove that the driver stayed neutral.
-if (packetSequence == lastProcessedSequence) {
-    return previousQualification;
+// Return false if the packet is the same.
+if (packetNumber == lastPacketNumber) {
+    return false;
 }
 ```
 
-This fragment belongs only in the neutral-sample accumulator. The enclosing control loop must still check connection, age, elapsed gaps, resets and output safety on every cycle. An early return from the entire loop could leave the previous motor request active.
+A comment that explains why the helper checks packet identity
 
-## 3. Keep configuration and hardware separate
+```java
+// The robot loop can read the same controller packet more than once.
+// Counting it twice could let us resume driving without new evidence
+// that the driver kept the sticks centered.
+if (packetNumber == lastPacketNumber) {
+    return false;
+}
+```
+
+This helper only determines whether a sample is new. The caller must still check signal age, connection and safe output every cycle. Returning from the entire drive loop here could leave a previous request active.
+
+**Example of a physical reason worth preserving.** Vector briefly reversed its feeder before feeding forward because the team had seen game pieces jam. Put that reason beside the sequence. A comment that merely says “reverse motor” makes the step look disposable. The feeder behavior belongs to Vector only.
+
+**Review each explanation against the code.** If a comment says “the motor stopped” when the code only sent a request, fix it. If a paragraph is needed to decode three nested conditions, simplify the conditions first. Avoid comment quotas, line-by-line narration, stale TODOs and repeating constants that will drift.
+
+## 5. Build for the actual robot
+
+1. **Read inputs deliberately.** Keep a coherent set of readings for each decision with source time, units and validity. Never turn missing data into a plausible zero. Use elapsed time from a supplied clock or recorded timestamps. Preserve freshness checks for independently updated devices.
+2. **Respect the control loop.** Keep sleeps, waiting loops, blocking configuration, network waits and file writes off the periodic control path. Configure devices during approved setup, check actual applied settings and repeat required checks after a reset. Measure loop timing under load.
+3. **Plan every exit.** Define ordinary release, interruption, disable, stale demand, partial device failure and recovery. A default command can drive during teleop when the spec permits it. The final output check must still run without a command. A frozen application requires independent stop protection and physical evidence.
+4. **Keep faults local to their dependencies.** A stale steering reading can invalidate the entire drivetrain. A missing viewer alone should leave healthy manual drive available. Preserve every cause, show the driver the most useful action and follow the specified recovery. Never catch and ignore a device error.
+5. **Make diagnosis possible.** Log input, selected owner, target, permission, final request and measured response separately. Mark unavailable feedback unknown. Separate a command acknowledgment from later evidence of actual motion.
+6. **Use existing library responsibilities.** For SystemCore v1.7, Phoenix owns the real pose estimator. AdvantageKit records inputs and decisions. Replay uses the recorded inputs to recompute application decisions. Simulation models physical response independently. Keep real hardware closed in desktop modes.
+7. **Keep installation data honest.** Follow the selected profile and configuration interview. Unknown wiring stays unknown. Never borrow another chassis's offsets, manufacture an approval, or make an incomplete real profile appear ready by substituting simulation values.
+
+### SystemCore implementation checks
 
 1. **Before hardware code**, check SYS-01 through SYS-05 against the actual release documentation. Record exact toolchain, image, firmware, libraries and evidence. Prove the selected APIs in a minimal project. Do not guess native CAN names, timestamps or vendor behavior from a different season.
 2. **Before constructing devices**, validate the packaged profile and independent controller identity. Keep static initialization free of hardware access. Follow CFG-09 through CFG-12 for diagnostic builds, disabled setup and motion authority. No valid permit means no application motion.
 3. **Keep one authoritative value per chassis.** Preserve unknown, zero and false distinctly. Store source, unit, status and revision. Generate the status report from the profile. Keep synthetic simulation values in desktop resources. Never transfer offsets or approvals between robots.
 4. **At the hardware boundary**, convert units and signs once. Use the FL, FR, BL, BR order everywhere. Document encoder direction and which layer applies the offset. Verify configuration readback, device pairing, current protection and feedback mode after construction and resets (SAFE-08).
 5. **When changing hardware or tuning**, identify the dependent checks that must be repeated. Record the reason and test result. Never edit a generated report to turn an unknown into a pass.
-
-Keep blocking configuration, retries, file access and network waits out of periodic control. Measure loop timing and log load under OBS-04. Never silence an exception. Report the affected device, operation, status and recovery action. Rate-limit repeated messages while preserving transitions.
-
-## 4. Review the whole control cycle
 
 The following checks are mandatory for changes to drive behavior.
 
@@ -77,33 +150,67 @@ The following checks are mandatory for changes to drive behavior.
 - Use the specified recovery for each cause. A heading discontinuity needs DRV-10 recovery. A missing dashboard or lost power-distribution telemetry alone must leave healthy manual drive available. Never add a universal reset button.
 - Keep drive state, disabled selection and optional trial authorization separate. Driver rearm must never extend a trial deadline. Agent-generated configuration or a successful build cannot authorize a physical trial.
 
-**Review trap.** A test that sees the Java code request zero proves only that Java requested zero. SAFE-05 and SAFE-07 require independent evidence of controller behavior during a frozen loop or communication loss. Record electrical output removal and physical coast separately.
-
-## 5. Use logs to answer driver questions
-
-Log raw input, shaped demand, active profile and caps, gate decision and reasons, dispatched request, reported targets and measured motion separately. Include timestamps, validity, device or corner and run metadata. Mark unsupported values unavailable. Never label an unobserved write successful. Keep the detailed signal list, units, source, update rates and freshness limits in `TELEMETRY.md`.
-
 Follow OBS-01 through OBS-07. Keep control independent of storage and viewers. Replay must recompute decisions from original inputs starting at boot. Compare against recorded outputs. A log with missing cycles cannot establish equivalence. Simulation must model sensor response independently from commanded motion (SIM-01 and SIM-02).
 
-## 6. Test the failure and the recovery
+## 6. Require independent simplicity and readability reviews
 
-**Must** map each software-checkable requirement to a test or automated check. Include the ID in the test name or traceability entry. Use a fake clock, scripted IO and recorded outputs. No sleeps or live hardware in unit tests. Arrange the initial state, perform one action or sequence, then assert the outcome and any forbidden side effects.
+**An independent review is required before accepting each milestone below.** Use a student, mentor or separate coding agent who did not design or implement the change. Author self-review is useful preparation. It cannot satisfy the independent review.
 
-| Example test | What must be observed |
+| Milestone | What the reviewer must check |
 |---|---|
-| `drv04_cachedNeutralCannotArm` | Repeating one neutral packet for 250 ms never arms drive. Fresh packets spanning the required interval allow a new request on a later sample. |
-| `drv07_checkoutPrecisionScalesOnce` | At steady full forward with precision and Checkout, the translation request is 0.175 m/s under the specified test caps. |
-| `safe01_interruptionClearsDemand` | Start with nonzero output. Interrupt Drive, keep the stick held, and verify neutral at the adapter until fresh rearm and new input. |
-| `cfg05_zeroIsDifferentFromUnknown` | A zero offset and false inversion survive save and reload. A missing required ID still blocks integrated drive. |
-| `obs07_replayDetectsDroppedCycle` | Removing a sample marks the run incomplete even when the remaining output values match. |
+| First complete desktop behavior, before copying the design | Follow one successful request, one blocked request and recovery. Look for unnecessary forwarding methods and repeated decisions. |
+| New subsystem, new control pattern or major change to ownership, safety or recovery | Find the deciding method, the last safety check and the reason shown to the driver. Challenge the need for each new layer. |
+| Integrated software handoff before powered checkout or competition reuse | Trace interactions across subsystems, compare comments with actual code and verify the tests cover interruption and recovery. |
 
-Test just below, at and above thresholds, angle wrap, simultaneous controls and mode transitions. Include a positive case that drives through the actual bindings, scheduler, final gate and fake adapter. A program that always commands neutral can pass many fault tests. Run the full §7 acceptance cases as applicable. These examples cover only a subset.
+One review can cover overlapping milestones. Record the revision, reviewer type, task, first point of confusion, evidence and outcome in the pull request or test report. If no independent reviewer is available, mark the milestone **REVIEW PENDING** and continue unrelated work.
+
+A wrong prediction caused by misleading code, an untraceable safety decision, contradictory comments or duplicated rules that can disagree must be fixed before acceptance. Recheck affected tasks independently after the fix. Limit style preferences to suggestions when both versions are clear. A reviewer proposing extra complexity must identify the failure it prevents.
+
+### Reader exercise
+
+Use the full exercise for the first working example and when introducing a new control pattern. For a small behavior change, repeat only the affected task. For wording or formatting changes, verify accuracy without repeating the exercise.
+
+Give a fresh reader the normal project entry point, source, comments and tests. Let them use the IDE. Withhold the author's walkthrough and expected answers until after their first attempt. Ask them to do three jobs.
+
+| Job | Example | Evidence |
+|---|---|---|
+| Predict | Push forward, lose the controller, then reconnect while holding forward. What happens next? | Reader predicts the output and points to the condition that permits recovery. |
+| Diagnose | The driver is asking for motion, but the robot stays still. How would you distinguish waiting for neutral from a bad module? | Reader locates the final reason and the relevant sensor or controller input. |
+| Change | In a disposable desktop exercise, change a simulated speed limit. Which test should change, and which safety check must still pass? | Reader finds the authoritative setting, predicts the effect and verifies it without altering a real profile. |
+
+If the reader gets lost, record the first wrong turn. A misleading name calls for a rename. Two competing answers call for simpler logic. An unfamiliar physical concept calls for a teaching comment. Fix the smallest cause and retry the affected task before copying the pattern. Never coach a reader through the task and record it as independent.
+
+**Record the reader type** as student, experienced reviewer or coding agent. A model can flag confusing code. A successful model review cannot establish sophomore comprehension. If no student is available, mark student comprehension **NOT VERIFIED** and continue the software review. When comparing revisions, use the same tasks and starting information. Record hints and wrong turns alongside correct answers.
+
+## 7. Test behavior and leave useful evidence
+
+- Write named tests around driver-visible outcomes. Link each software-checkable requirement to a test or automated check. Keep test setup understandable. Script time and device responses. Never sleep in a test to wait for a transition.
+- Test immediately below, at and above a threshold. Include held controls, simultaneous actions, interrupted commands, disable and re-enable, stale feedback and recovery. Include a successful request so an always-neutral implementation fails.
+- For changes involving priority or timing, write a short sequence before coding. Check the actual request at the fake adapter as well as the reason reported. Preserve the distinction between rejected writes, thrown errors and absent feedback.
+- When replacing a large test wrapper, map every unique case to a named test before deleting the old checks. A rising test count alone cannot prove coverage.
+- In the robot project, run the pinned Gradle wrapper's clean build and tests. Inspect executed and skipped results. Report cached results accurately. Keep failures and reruns visible. Isolate simulator runs that compete for shared desktop resources.
+- Record software checks, simulation, log replay and physical tests separately. Mark unperformed checks **NOT VERIFIED**. Passing code review cannot authorize motion.
 
 In the **robot implementation repository**, use its checked-in Gradle wrapper and pinned Java environment. Run `./gradlew clean build` and `./gradlew test` (Windows PowerShell equivalents `.\gradlew.bat clean build` and `.\gradlew.bat test`). Verify tests actually ran by inspecting the report and skipped count. Record formatting, simulation and replay commands for the selected stack. Keep unit, integration, simulation, replay and physical results distinct. Report blocked or unperformed checks as **NOT VERIFIED** with the reason.
 
-## 7. Leave the next student a working guide
+### Example acceptance sequence for SystemCore DRV-04
 
-The implementation README must explain setup from a clean checkout, controls, safety, configuration, simulation, log retrieval, troubleshooting and rollback. Include one stick-to-output walkthrough and a glossary. Keep two small Mermaid diagrams current with the code, one for control flow and one for enable, inhibition and recovery. Link to the following records in the implementation repository.
+| Event | Expected result at the drive adapter |
+|---|---|
+| Begin armed and issue a valid forward request | Nonzero demand after the ramp starts |
+| Disconnect the controller | Neutral on detection. Previous demand discarded. |
+| Reconnect with the stick held | Remains neutral |
+| Read one cached centered packet repeatedly for 250 ms | Still neutral. Repeated reads do not prove continuing input. |
+| Restore healthy conditions and supply distinct fresh neutral packets spanning 250 ms with valid command heartbeats | Neutral throughout qualification |
+| Supply a new valid forward request on a later sample | Drive can ramp up again if every other gate passes |
+
+## 8. Leave the next student a usable project
+
+The robot project's README must help a new student build, simulate and trace one action from input to feedback. Include a short “I want to change…” table with actual file paths. Explain the controls, modes, owner priorities, safety behavior and troubleshooting. Link to the detailed reference material instead of copying it into several documents.
+
+Keep a small control-flow diagram and a state or sequence diagram for the hardest recovery path. Use real class and state names. Add feature diagrams when the feature exists. Keep versioned instructions for configuration, calibration, commissioning, telemetry, log retrieval, rollback and known limitations. Link decisions to their reasoning and tests. Define unfamiliar terms on first use.
+
+For SystemCore, maintain these records in the implementation repository.
 
 | Record | Minimum contents |
 |---|---|
@@ -115,11 +222,19 @@ The implementation README must explain setup from a clean checkout, controls, sa
 
 Keep records in sync with the change. Link to measured evidence instead of copying configuration values into several documents. Keep credentials, network secrets and private contact information out of public commits.
 
-## 8. Before requesting review
+### Before submitting a change
 
-- [ ] The change has one purpose and cites the affected spec revision and requirement IDs.
-- [ ] A student can trace the normal action and explain why the same action might be blocked.
-- [ ] No extra actuator writer, guessed calibration, hidden clock, dashboard control or silent exception was introduced.
-- [ ] The build and applicable tests passed with recorded evidence. Untested hardware and unresolved dependencies are clearly identified.
-- [ ] Documentation, diagrams, configuration status and affected commissioning checks are current.
-- [ ] The reviewer knows what changed, what could fail and how to restore a compatible build. Physical sign-off remains a separate supervised step.
+Apply the checks relevant to the change.
+
+- [ ] The change description names the behavior, applicable requirements and reason for the change.
+- [ ] One clear place decides priority. The final safety check can still veto motion.
+- [ ] Required independent milestone reviews are recorded. Blocking findings have been fixed and rechecked.
+- [ ] The comments explain the physical reason or timing trap and agree with the code.
+- [ ] Tests show successful behavior, failure and recovery at the correct boundary.
+- [ ] The change updates affected documentation and records remaining hardware checks.
+
+---
+
+### Lessons from VectorSpec
+
+The [original VectorSpec guidelines](https://github.com/longjw01/VectorSpec/blob/main/docs/coding-guidelines.md) already called for plain Java and teaching comments. The [simplification review](https://github.com/longjw01/VectorSpec/blob/main/SIMPLIFICATION_REVIEW.md) identified repeated decisions and difficult paths through intermediate objects. The [reader exercises](https://github.com/longjw01/VectorSpec/blob/main/verification/simplification-final-readers.md) document the limits of model-only evaluation. The [comment inventory](https://github.com/longjw01/VectorSpec/blob/main/verification/pretrial/comment-inventory.md) shows the breadth of the later comment sweep. This guide moves those checks into the first implementation and subsequent changes.
