@@ -193,7 +193,7 @@ If the reader gets lost, record the first wrong turn. A misleading name calls fo
 - In the robot project, run the pinned Gradle wrapper's clean build and tests. Inspect executed and skipped results. Report cached results accurately. Keep failures and reruns visible. Isolate simulator runs that compete for shared desktop resources.
 - Record software checks, simulation, log replay and physical tests separately. Mark unperformed checks **NOT VERIFIED**. Passing code review cannot authorize motion.
 
-In the **robot implementation repository**, use its checked-in Gradle wrapper and pinned Java environment. Run `./gradlew clean build` and `./gradlew test` (Windows PowerShell equivalents `.\gradlew.bat clean build` and `.\gradlew.bat test`). Verify tests actually ran by inspecting the report and skipped count. Record formatting, simulation and replay commands for the selected stack. Keep unit, integration, simulation, replay and physical results distinct. Report blocked or unperformed checks as **NOT VERIFIED** with the reason.
+In the **robot implementation repository**, use its checked-in Gradle wrapper and pinned Java environment. In VS Code PowerShell run `.\gradlew.bat clean build` and `.\gradlew.bat test`. Verify tests actually ran by inspecting the report and skipped count. Record formatting, simulation and replay commands for the selected stack. Keep unit, integration, simulation, replay and physical results distinct. Report blocked or unperformed checks as **NOT VERIFIED** with the reason.
 
 ### Example acceptance sequence for SystemCore DRV-04
 

@@ -1,6 +1,6 @@
 # Tasks for a coding agent
 
-Follow [setup](../README.md#start-in-five-minutes) in a separate robot workspace. Copy **one** block. The primary task is 1. Use 3 only for a short demonstration. Each task assumes pinned documents under `docs/biocore/`. The [workflow](implementation-workflow.md) defines M0–M7 and the [checklist](review-checklist.md) defines independent acceptance.
+Follow [setup](../README.md#start-on-windows-with-vs-code) in a separate robot workspace. Copy **one** block. The primary task is 1. Use 3 only for a short demonstration. Each task assumes pinned documents under `docs/biocore/`. The [workflow](implementation-workflow.md) defines M0–M7 and the [checklist](review-checklist.md) defines independent acceptance.
 
 ## 1. Build one delivery
 

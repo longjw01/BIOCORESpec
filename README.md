@@ -4,7 +4,7 @@ BIOCORESpec is Team 4564’s plan for building and testing the Java software tha
 
 **This repository contains the design and instructions.** The Java code, wiring assignments, measurements and test results belong in a separate robot project.
 
-[How the robot drives](docs/how-the-robot-drives.md) · [Read the robot specification](2027-SystemCore-Foundation-v1.9.md) · [Set up a project](#start-in-five-minutes) · [Agent instructions](#agent-instructions)
+[How the robot drives](docs/how-the-robot-drives.md) · [Read the robot specification](2027-SystemCore-Foundation-v1.9.md) · [Set up a project](#start-on-windows-with-vs-code) · [Agent instructions](#agent-instructions)
 
 ## What we’re building
 
@@ -27,37 +27,97 @@ Start with the **Foundation** for a working desktop drive. Choose **Practice** w
 | Check someone’s work | [Independent review checklist](docs/review-checklist.md) |
 | Work with a coding agent | [Agent instructions](#agent-instructions) |
 
-## Start in five minutes
+## Start on Windows with VS Code
 
-You can start on a laptop before the chassis is assembled. Leave unknown measurements and wiring assignments blank. Use separate simulated values for desktop tests.
+You can start before the chassis is assembled. Leave measurements and wiring blank and use simulated values for desktop tests.
 
-1. **Open the robot project.** Use an empty folder for a new project or open the existing project’s root folder. If `docs/biocore/` already exists, check that it contains `REVISION`, the README, the selected spec and the `docs/` folder with the agent prompts. If complete, skip to step 3. If anything is missing, restore it from the same commit before continuing.
-2. **Save a copy of the design.** From one reviewed BIOCORESpec commit, copy `README.md`, `2027-SystemCore-Foundation-v1.9.md` and the entire `docs/` folder into `docs/biocore/` in the robot project. Save the full commit ID in `docs/biocore/REVISION`. This lets everyone work from the same version even when BIOCORESpec changes.
+Install [Git for Windows](https://git-scm.com/download/win) and use the team's WPILib installation of VS Code for robot development. For the setup below you only need Git and Windows PowerShell 5.1 or PowerShell 7.
 
-   <details>
-   <summary>Show the commands for step 2 · Git Bash, macOS or Linux</summary>
+### 1. Open the robot folder
 
-   Run this from the robot project folder. The command assumes the robot folder and a local copy of BIOCORESpec share the same parent folder. In BIOCORESpec, select the reviewed commit first. This copies tracked files from the commit and stops if the destination exists.
+In VS Code, choose **File → Open Folder**. Open the folder containing the robot's `gradlew.bat`, or create an empty folder for a new robot project. Keep BIOCORESpec in a separate folder alongside it.
 
-   ```bash
-   (
-     set -eu
-     set -o pipefail
-     source_dir=../BIOCORESpec
-     revision=$(git -C "$source_dir" rev-parse --verify HEAD)
-     mkdir -p docs
-     mkdir docs/biocore
-     git -C "$source_dir" archive "$revision" README.md 2027-SystemCore-Foundation-v1.9.md docs |
-       tar -x -C docs/biocore
-     printf '%s\n' "$revision" > docs/biocore/REVISION
-   )
-   ```
+```text
+C:\FRC\
+    BIOCORESpec\     ← the design
+    PracticeRobot\   ← open this folder in VS Code
+```
 
-   Check that REVISION matches the selected commit and that both `docs/biocore/README.md` and `docs/biocore/docs/agent-prompts.md` exist. If the copy failed, inspect the partial directory before trying again.
+Choose **Terminal → New Terminal**. If the prompt doesn't start with `PS`, use the dropdown next to **+** to open **PowerShell**. Check the folder and tools.
 
-   </details>
+```powershell
+Get-Location
+git --version
+```
 
-3. **Start coding.** Follow the [implementation workflow](docs/implementation-workflow.md) from M0 to check the tools and set up a Java project with WPILib, the FRC programming library. If you’re using an agent, follow the instructions below instead.
+If `docs\biocore` already exists in the robot project, skip the copy and go to **Verify the copy**. Keep the team's existing revision.
+
+### 2. Copy the reviewed design once
+
+<details>
+<summary>Show the PowerShell setup commands for a new project</summary>
+
+If you don't already have the neighboring BIOCORESpec folder, run this from the **robot folder**.
+
+```powershell
+git clone https://github.com/longjw01/BIOCORESpec.git ../BIOCORESpec
+```
+
+Check which commit you are about to copy. Use the commit reviewed by the team. If the team gave you a specific commit ID, replace `HEAD` below with that ID. Stop if Git reports an error or the commit is wrong.
+
+```powershell
+$revision = git -C ../BIOCORESpec rev-parse --verify 'HEAD^{commit}'
+if ($LASTEXITCODE -eq 0) { git -C ../BIOCORESpec log -1 --oneline $revision }
+```
+
+Once the commit matches, paste this whole block into the **same PowerShell terminal**. It copies the tracked design files without installing BIOCORESpec's own agent instructions or overwriting an existing bundle.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    if (-not $revision -or $revision -notmatch '^[0-9a-f]{40}$') { throw 'Check the source commit first.' }
+    $dest = 'docs\biocore'
+    if (Test-Path -LiteralPath $dest) { throw 'Bundle already exists. Verify it below.' }
+    $archive = Join-Path ([System.IO.Path]::GetTempPath()) "biocore-$(New-Guid).zip"
+    try {
+        git -C ../BIOCORESpec archive --format=zip "--output=$archive" $revision README.md 2027-SystemCore-Foundation-v1.9.md docs
+        if ($LASTEXITCODE -ne 0) { throw 'Could not read the design from that commit.' }
+        New-Item -ItemType Directory -Path $dest | Out-Null
+        Expand-Archive -LiteralPath $archive -DestinationPath $dest
+        Set-Content -LiteralPath "$dest\REVISION" -Value $revision -Encoding ascii
+    } finally {
+        if (Test-Path -LiteralPath $archive) { Remove-Item -LiteralPath $archive }
+    }
+}
+```
+
+</details>
+
+### Verify the copy
+
+```powershell
+Get-Content .\docs\biocore\REVISION
+Get-ChildItem .\docs\biocore
+Test-Path .\docs\biocore\docs\agent-prompts.md
+```
+
+Look for the full team commit ID, `README.md`, the selected spec, the `docs` folder and a final `True`. If anything is missing, restore the bundle from the recorded commit before continuing. For a deliberate upgrade, use prompt 4. Keep the bundle in the robot project's version control.
+
+### 3. Start development
+
+Using a coding agent? Go to [Agent instructions](#agent-instructions). Otherwise, begin with [M0 in the implementation workflow](docs/implementation-workflow.md#m0--understand-the-requirements-and-check-compatibility).
+
+**Starting from an empty folder?** In WPILib VS Code, press **Ctrl+Shift+P** and choose **WPILib: Create a new project**. Select the Java command-based template for team **4564**. Use a separate folder for the M0 compatibility test so the wizard leaves your robot project untouched. At M1, keep `docs\biocore` beside the generated project files in the folder containing `gradlew.bat` and `build.gradle`.
+
+Once the Java project exists, open its root in VS Code. In PowerShell, run each command separately and stop at the first error.
+
+```powershell
+.\gradlew.bat --version
+.\gradlew.bat clean build
+.\gradlew.bat test
+```
+
+Check the test report under `build\reports\tests\test\`. To try the simulation once it is configured, press **Ctrl+Shift+P** and choose **WPILib: Simulate Robot Code**. If the WPILib commands are missing, check that the WPILib extension is enabled in this VS Code window.
 
 **Before moving hardware**, follow section 7 of the [specification](2027-SystemCore-Foundation-v1.9.md). A successful build or simulation does not authorize driving. The team must test stopping and recovery on a secured chassis before floor tests.
 
@@ -65,7 +125,7 @@ You can start on a laptop before the chassis is assembled. Leave unknown measure
 
 ### Starting an agent session
 
-Complete [setup steps 1 and 2](#start-in-five-minutes) first. Open the agent in the **robot project**. For Practice, add “Target Practice” to prompt 1 or 2. For competition preparation use prompt 10. Use the table to choose a task, then paste the matching prompt from the project’s copy of `docs/biocore/docs/agent-prompts.md` into the session.
+Complete [setup steps 1 and 2](#start-on-windows-with-vs-code) first. Open the agent in the **robot project**. For Practice, add “Target Practice” to prompt 1 or 2. For competition preparation use prompt 10. Use the table to choose a task, then paste the matching prompt from the project’s copy of `docs/biocore/docs/agent-prompts.md` into the session.
 
 | Goal | Prompt |
 |---|---|
@@ -77,7 +137,7 @@ Complete [setup steps 1 and 2](#start-in-five-minutes) first. Open the agent in 
 
 ### Instructions for the coding agent
 
-1. Check `docs/biocore/REVISION`. Read the bundled specification, coding guidelines, workflow and review checklist. Preserve existing work and flag conflicts.
+1. Give students Windows PowerShell commands for the VS Code terminal. Use `.\gradlew.bat` for Gradle. Check `docs/biocore/REVISION`. Read the bundled specification, coding guidelines, workflow and review checklist. Preserve existing work and flag conflicts.
 2. Follow the selected task. Ask only for missing information needed now. Keep unknown hardware values unset and continue independent desktop work.
 3. Test each behavior and arrange independent reviews at the required milestones. Report what passed, what remains unverified and what needs a person or the physical robot.
 4. Keep this work on the desktop. Do not deploy, operate hardware or issue motion approvals.
