@@ -1,6 +1,6 @@
 # Building the SystemCore drivetrain in eight milestones
 
-Use this workflow in the robot implementation project after [setup](../README.md). M0–M7 organize software work. The spec’s “First milestone” describes the eventual physical demonstration. The [SystemCore specification](../2027-SystemCore-Foundation-v1.9.md) §7 defines commissioning stages A–F, including C2. **M7 prepares the software package. Student handoff needs separate TEST-04 evidence. Only the commissioning process can authorize robot motion.**
+Use this workflow in the robot implementation project after [setup](../README.md). M0–M7 organize software work. The spec’s “First milestone” describes the eventual physical demonstration. The [SystemCore specification](../2027-SystemCore-Foundation-v2.0.md) §7 defines commissioning stages A–F, including C2. **M7 prepares the software package. Student handoff needs separate TEST-04 evidence. Only the commissioning process can authorize robot motion.**
 
 ## Choose a delivery
 
@@ -24,7 +24,7 @@ Build the [robot documentation](coding-guidelines.md#8-leave-the-next-student-a-
 
 ## M0 — Understand the requirements and check compatibility
 
-Start with the documents in `docs/biocore/` and the source commit in `docs/biocore/REVISION`. Read the specification and guidelines. Inspect existing software, equipment records and unresolved CFG-04 questions. Start a requirement map separating desktop tests from measurements that need a robot.
+Start with the documents in `docs/biocore/` and the source commit in `docs/biocore/REVISION`. Read the specification and guidelines. Inspect existing software, equipment records and available CFG-04 inputs. Foundation runs with no physical answers. For hardware, use the [worksheet](drive-worksheet.md) and [guide](measurement-guide.md). Start a requirement map separating desktop tests from measurements that need a robot.
 
 For an empty project, use the [VS Code project wizard](../README.md#3-start-development) to create a separate test project for M0. Open its folder containing `gradlew.bat` and choose **Terminal → New Terminal**. Before running a template, check the Gradle wrapper, installed Java compiler and runtime against the chosen release. Confirm a command-based project for Team 4564, including team preferences and the deploy target. A vendor example can use a different team number or omit the scheduler entirely. Exclude the pinned bundle from formatting and generation. Compare it with the source commit after project creation and after the build.
 
@@ -42,9 +42,9 @@ If the next error names a plugin, a vendor library or a compiler task, record th
 
 ## M1 — Create the project and configuration
 
-Use the UNREVIEWED defaults in SAFE-03 for desktop fixtures only. Test rejection of incomplete real profiles and missing CFG-12 stage files. With a working desktop stack, create or adapt the WPILib project. Identify where controller inputs enter, where Drive decides, and where the device adapter sends outputs. Sketch that path using actual class names. Keep real devices closed in simulation and replay.
+Use the UNREVIEWED defaults in SAFE-03 for desktop fixtures only. Test rejection of incomplete real profiles and missing CFG-12 motion limits. With a working desktop stack, create or adapt the WPILib project. Identify where controller inputs enter, where Drive decides, and where the device adapter sends outputs. Sketch that path using actual class names. Keep real devices closed in simulation and replay.
 
-Implement the DEV profile, validation, generated status report and packaging checks in CFG-01 through CFG-12. **Exit when** an incomplete DEV profile builds and reports missing fields safely, a mismatched package fails closed, and tests prove that zero, false and unknown remain distinct. Show that the packaged program starts from an empty working directory.
+Implement the DEV profile, validation, concise missing-item messages and packaging checks in CFG-01 through CFG-12. **Exit when** an incomplete DEV profile builds and reports missing fields safely, a mismatched package fails closed, and tests prove that zero, false and unknown remain distinct. Show that the packaged program starts from an empty working directory.
 
 ## M2 — Prove one desktop control path
 
@@ -74,7 +74,7 @@ Run the integrated controls and faults against the §6 simulation. Compare estim
 
 ## M6 — Check integration and specification coverage
 
-Start from a clean checkout of the integrated revision. Run the build and test procedure in coding guidelines §7. Complete stage A and the desktop portions of TEST-01 and TEST-03. Track floor stopping distance and installed Driver Station edge verification as physical checks. Keep affected speed increases blocked until verified. Check DOC-01 coverage, render all views due for this delivery, verify links and compare guides with actual messages and tests. Prepare hidden desktop cases for M7. Check the report for skipped cases and exercise the packaged application.
+Start from a clean checkout of the integrated revision. Compare manual and imported configurations under TEST-01. Run the build and test procedure in coding guidelines §7. Complete stage A and the desktop portions of TEST-01 and TEST-03. Track floor stopping distance and installed Driver Station edge verification as physical checks. Keep affected speed increases blocked until verified. Check DOC-01 coverage, render all views due for this delivery, verify links and compare guides with actual messages and tests. Prepare hidden desktop cases for M7. Check the report for skipped cases and exercise the packaged application.
 
 **Exit when** every applicable requirement through M6 has a linked implementation and passing desktop evidence or a clearly identified physical procedure for a hardware-only check. Resolve unexplained failures, coverage gaps and conflicts before claiming stage A. Record the highest supported commissioning stage separately.
 
@@ -87,7 +87,7 @@ Give a fresh reader the M6 revision and robot project instructions. Check the wa
 ## When work cannot proceed as planned
 
 - **Partial project.** Map existing work to these milestones. Reproduce the evidence and resume at the first gap. Preserve verified work.
-- **Blocked stack.** Identify the failing probe and dependency. Continue independent requirements, configuration and test design. If profile data changes before the generator is ready, keep the interim missing-field list current and mark CFG-06 pending. Replace that list with the generated report in M1. Leave dependent builds unverified.
+- **Blocked stack.** Identify the failing probe and dependency. Continue independent requirements, configuration and test design. Track only current blockers until the validator runs. Leave dependent builds unverified.
 - **Missing hardware.** Keep unknown values unset. Record the next measurement and revisit it when equipment or evidence changes. Continue desktop work without repeating answered questions.
 - **Reviewer unavailable.** Mark the milestone **REVIEW PENDING**. Continue unrelated work and defer copying an unreviewed pattern.
 - **Failing test.** Save the failing sequence, fix the cause and rerun the case and affected regressions. Keep both results.

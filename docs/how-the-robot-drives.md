@@ -23,4 +23,4 @@ About every 20 milliseconds the program reads the controller and sensors. A comm
 
 If a controller disconnects, the robot must stop requesting motion. Reconnecting with the stick held cannot restart it. Check the first blocking reason on the Driver Station. In the log, compare what the driver asked for, what Drive allowed and what the wheels measured. A zero request alone cannot prove a physical stop.
 
-Read [the specification](../2027-SystemCore-Foundation-v1.9.md) for exact controls and fault recovery. Real driving requires the team’s commissioning checks in section 7.
+Read [the specification](../2027-SystemCore-Foundation-v2.0.md) for exact controls and fault recovery. Real driving requires the team’s commissioning checks in section 7.

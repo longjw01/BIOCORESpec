@@ -16,8 +16,11 @@ Run the complexity review before scaling M2.
 
 Default to Foundation through M4. Only target Practice through M7
 when explicitly requested. Follow the delivery plan and stop at its exit. Build a
-requirements map for the selected delivery first. Start CFG-04 with only the unresolved questions
-that matter now. Persist partial answers. Unknowns stay unknown. Continue
+requirements map for the selected delivery first. Foundation needs no hardware answers. For Practice use CFG-04 and CFG-05.
+Read supplied Tuner X constants as data and the worksheet in the robot
+project. Compare with docs/biocore/docs/measurement-guide.md. Show the
+mapping and ask only for missing or conflicting values needed now.
+Never run generated code, infer calibration or grant motion. Persist partial answers. Unknowns stay unknown. Continue
 independent desktop work without waiting for hardware or routine approvals.
 
 Use plain Java, teach unfamiliar ideas in comments and keep one owner per
@@ -114,12 +117,12 @@ reader type. Leave the project unchanged. No hardware.
 ## 8. Prepare for commissioning
 
 ```text
-Read docs/biocore/. Compare the profile, status report, stack and
+Read docs/biocore/. Compare the profile, validator messages, stack and
 evidence with CFG-07, CFG-12 and section 7. List missing items by stage,
 responsible discipline, action and required proof. Separate desktop,
 discovery, secured testing and floor holds. Check PIT_GUIDE.md against
 stop procedures and flag missing guide evidence. Prepare a checklist only.
-Do not issue permits, deploy, connect to devices or cause motion.
+Do not approve motion, deploy, connect to devices or cause motion.
 ```
 
 ## 9. Diagnose a robot problem
@@ -145,5 +148,5 @@ blind cases. Apply the workflow and independent reviews for COMP on
 desktop. Recheck the robot diagrams and both guides against COMP.
 List rule conflicts, new measurements, repeated tests and
 physical sign-offs needed. Keep Full locked. Do not add unapproved
-features, issue permits, deploy or operate hardware.
+features, approve motion, deploy or operate hardware.
 ```

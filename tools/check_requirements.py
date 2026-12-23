@@ -18,8 +18,6 @@ if not definitions:
     errors.append("No definitions found")
 for path in documents:
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if path == spec and line.startswith("**Adopting "):
-            line = line.replace("CFG-13 trial path (retired)", "")
         for prefix, numbers in re.findall(r"\b([A-Z]+-)(\d{2}(?:/\d{2})*)\b", line):
             for suffix in numbers.split("/"):
                 key = prefix + suffix
