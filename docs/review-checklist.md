@@ -1,6 +1,6 @@
 # Independent review checklist
 
-Use this procedure to decide whether a software milestone is ready. Keep the review record in the pull request or test report. **Software acceptance never authorizes motion.** The [SystemCore specification](../2027-SystemCore-Foundation-v1.8.md) governs commissioning and motion permits.
+Use this procedure to decide whether a software milestone is ready. Keep the review record in the pull request or test report. **Software acceptance never authorizes motion.** The [SystemCore specification](../2027-SystemCore-Foundation-v1.9.md) governs commissioning and motion permits.
 
 ## When to review
 
@@ -12,7 +12,7 @@ Use this procedure to decide whether a software milestone is ready. Keep the rev
 
 One review can cover overlapping milestones. Choose a student, mentor or separate coding agent who did **neither the design nor the implementation** of the change. If none is available, record **REVIEW PENDING**. Continue independent work and hold the affected milestone.
 
-At M0 check requirements and tool evidence. At M1 obtain an independent architecture review before scaling the design. At M2 perform the first full reader exercise. During M3–M5 combine overlapping reviews of new behavior. At M6 independently audit every requirement. At M7 check the integrated handoff. Pending review blocks acceptance and copying the affected pattern. The author can still prepare independent work.
+At M0 check requirements and tool evidence. At M1 obtain an independent architecture review before scaling the design. At M2 perform the first full reader exercise and independent [complexity review](coding-guidelines.md#complexity-review). During M3–M5 combine overlapping reviews of new behavior. At M6 independently audit every requirement. At M7 check the integrated handoff. Pending review blocks acceptance and copying the affected pattern. The author can still prepare independent work.
 
 ## Run the review
 
@@ -26,6 +26,7 @@ flowchart LR
 ```
 
 - [ ] **Author** identifies the revision, milestone, changed behavior, requirement IDs and test commands. Save the walkthrough until after the reader’s first attempt.
+- [ ] At M7 run the blind cases and offline pit check first, before sharing source, tests or a walkthrough. If a reviewer already knows the answers, use a fresh independent reader.
 - [ ] **Reviewer** follows the [reader exercise in §6](coding-guidelines.md#reader-exercise) at the scope specified there. Record the first wrong turn, predictions and any hints before discussing fixes.
 - [ ] Trace a valid request and a blocked one from the binding through the final safety decision to the fake device. From M3 also check production conversion and neutral dispatch beyond that fake. Compare actual output, driver reason and recovery with the requirement. Try interrupting the command while demand is active.
 - [ ] Find repeated decisions, unnecessary forwarding and misleading comments. Ask what failure each added layer prevents. Check the explanation of units, timing and physical effects against the code.
@@ -36,7 +37,11 @@ For each review apply the relevant checks below. At the integrated audit cover a
 | Challenge | Evidence to seek |
 |---|---|
 | Compliance and functionality | Trace each applicable ID to code and evidence. Would an always-neutral robot pass? Check positive output and recovery. |
+| Scope and commissioning | Check the selected delivery exit, SYS-05 stall evidence, CFG-12 label versus controls change, timing margins and driver feedback or named hardware holds. |
+| Driving and replay | Test every D-pad exit and ordinary stick release. Check SAFE-03 boundaries and reject stale stage files. Compare drive decisions under OBS-07 and separately test the actual scheduler under TEST-01. |
 | FRC engineering and safety | Verify scheduler ordering, vendor compatibility, device ownership and limits. Distinguish sag, limiting and a real trip. Look for double-counted loads and unnecessary performance caps. Challenge stale demand, retained writes, missing configuration and loss of feedback. |
+| Robot documentation (M6, DOC-01) | From the robot README, find the guides and records due for the delivery. Render the applicable [views](coding-guidelines.md#show-how-the-robot-works). Compare arrows, source links, log keys, healthy behavior and recovery steps with the tested revision. |
+| Handoff (M7, TEST-04) | Before showing the reader any answers, run the [blind cases and offline pit check](coding-guidelines.md#test-the-guides-on-desktop). Require two unaided passes for Practice or six for Competition preparation and a safe offline stop decision from the one or two printed pages. Record failures and fresh retests. Track the actual student exercise separately. |
 | Simplicity, readers and comments | Remove a proposed layer mentally. What breaks? Compare explanations with actual timing and physical effects. Distinguish agent feedback from student evidence. |
 | Test quality | Verify the production path, time boundaries, adverse sequences and observed results. Check that the test can detect the defect. |
 | Maintenance and documentation | Locate a calibration, identify invalidated checks and restore a matching build using only the instructions. |

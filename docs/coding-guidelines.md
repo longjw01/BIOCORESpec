@@ -4,7 +4,7 @@
 
 Write for a high-school sophomore who knows variables, loops, conditionals, methods and classes. Assume this is their first season using WPILib. A student should be able to predict what the robot will do, find the line that decides it, and safely change one behavior in simulation.
 
-These are team-wide guidelines. Examples use [SystemCore v1.8](../2027-SystemCore-Foundation-v1.8.md). The selected robot specification governs behavior, safety, architecture and acceptance. Keep project-specific values there and in the approved configuration. If a requirement conflicts with another rule, show the conflict, keep affected motion inhibited and continue independent work. Never quietly change behavior to simplify code.
+These are team-wide guidelines. Examples use [SystemCore v1.9](../2027-SystemCore-Foundation-v1.9.md). The selected robot specification governs behavior, safety, architecture and acceptance. Keep project-specific values there and in the approved configuration. If a requirement conflicts with another rule, show the conflict, keep affected motion inhibited and continue independent work. Never quietly change behavior to simplify code.
 
 **Must** marks a condition for accepting the affected work. **Should** is a preference. Explain exceptions briefly in review. A requirement to keep code understandable never excuses deleting safety checks or hiding failures.
 
@@ -127,7 +127,7 @@ if (packetNumber == lastPacketNumber) {
 
 This helper only determines whether a sample is new. The caller must still check signal age, connection and safe output every cycle. Returning from the entire drive loop here could leave a previous request active.
 
-**Example of a physical reason worth preserving.** Vector briefly reversed its feeder before feeding forward because the team had seen game pieces jam. Put that reason beside the sequence. A comment that merely says “reverse motor” makes the step look disposable. The feeder behavior belongs to Vector only.
+**Example of a physical reason worth preserving.** Explain beside the rearm check why holding the stick through a controller reconnect must never restart the robot. Link the test that proves the driver has to release it first.
 
 **Review each explanation against the code.** If a comment says “the motor stopped” when the code only sent a request, fix it. If a paragraph is needed to decode three nested conditions, simplify the conditions first. Avoid comment quotas, line-by-line narration, stale TODOs and repeating constants that will drift.
 
@@ -138,7 +138,7 @@ This helper only determines whether a sample is new. The caller must still check
 3. **Plan every exit.** Define ordinary release, interruption, disable, stale demand, partial device failure and recovery. A default command can drive during teleop when the spec permits it. The final output check must still run without a command. A frozen application requires independent stop protection and physical evidence.
 4. **Keep faults local to their dependencies.** A stale steering reading can invalidate the entire drivetrain. A missing viewer alone should leave healthy manual drive available. Preserve every cause, show the driver the most useful action and follow the specified recovery. Never catch and ignore a device error.
 5. **Make diagnosis possible.** Log input, selected owner, target, permission, final request and measured response separately. Mark unavailable feedback unknown. Separate a command acknowledgment from later evidence of actual motion.
-6. **Use existing library responsibilities.** For SystemCore v1.8, Phoenix owns the real pose estimator. AdvantageKit records inputs and decisions. Replay uses the recorded inputs to recompute application decisions. Simulation models physical response independently. Keep real hardware closed in desktop modes.
+6. **Use existing library responsibilities.** For SystemCore v1.9, Phoenix owns the real pose estimator. AdvantageKit records inputs and decisions. Replay uses the recorded inputs to recompute application decisions. Simulation models physical response independently. Keep real hardware closed in desktop modes.
 7. **Keep installation data honest.** Follow the selected profile and configuration interview. Unknown wiring stays unknown. Never borrow another chassis's offsets, manufacture an approval, or make an incomplete real profile appear ready by substituting simulation values.
 
 ### SystemCore implementation checks
@@ -156,13 +156,17 @@ The following checks are mandatory for changes to drive behavior.
 - The default command requests teleop drive. During neutral qualification it supplies fresh zero intent. Waiting for neutral must allow the timer to progress. Missing heartbeats, stale packets and held controls must never qualify as fresh neutral.
 - Evaluate the final output gate every cycle, including interruption and absent-command cycles. Discard old demand and replace retained requests on inhibition. Ordinary stick release, X-lock and fault neutral have different steering behavior. Test each separately.
 - Use the specified recovery for each cause. A heading discontinuity needs DRV-10 recovery. A missing dashboard or lost power-distribution telemetry alone must leave healthy manual drive available. Never add a universal reset button.
-- Keep drive state, disabled selection and optional trial authorization separate. Driver rearm must never extend a trial deadline. Agent-generated configuration or a successful build cannot authorize a physical trial.
+- Keep disabled speed selection separate from drive arming. Enforce the reviewed CFG-12 stage file. A successful build cannot authorize motion.
 
-Follow OBS-01 through OBS-07. Keep control independent of storage and viewers. Replay must recompute decisions from original inputs starting at boot. Compare against recorded outputs. A log with missing cycles cannot establish equivalence. Simulation must model sensor response independently from commanded motion (SIM-01 and SIM-02).
+Follow OBS-01 through OBS-07. Keep control independent of storage and viewers. Replay must recompute decisions from recorded inputs starting at the OBS-07 drive boundary. Compare against recorded outputs. A log with missing cycles cannot establish equivalence. Simulation must model sensor response independently from commanded motion (SIM-01 and SIM-02).
 
 ## 6. Require independent simplicity and readability reviews
 
 Use the [independent review checklist](review-checklist.md) for review timing, independence, evidence and rechecks. The exercise below tests whether a new reader can follow the code. A test suite alone cannot measure that.
+
+### Complexity review
+
+Before expanding M2, have the independent reader trace one successful and one rejected forward request. List files and classes visited, who decides permission, where the motors are written and where to adjust a speed setting. Disable optional diagnostics in the test. Verify healthy drive remains available. Ask which layer could be removed and what behavior or testing boundary would be lost. Consolidate duplicate rules and pure forwarding, then repeat the trace. Record the first detour and the reason for any extra layer. File counts inform discussion without a quota.
 
 ### Reader exercise
 
@@ -204,14 +208,68 @@ In the **robot implementation repository**, use its checked-in Gradle wrapper an
 
 ## 8. Leave the next student a usable project
 
+Use this schedule for all requirements below. Extend the same files as behavior ships. Link files when they exist and mark the remaining work by delivery.
+
+| Delivery | Required evidence |
+|---|---|
+| Foundation | README with architecture, cycle and data flow plus a safety recovery diagram. Start DEBUGGING.md with build, no-drive and reconnect checks. Include the signal names needed for diagnosis. Run the M2 reader exercise and demonstrate a safe recovery from a disconnected controller. |
+| Practice | Add the drive, power and replay paths, combined with existing diagrams when clear. Map hardware when wiring is known and verify it before powered checkout. Cover current symptoms, all project records and the offline pit guide. Run two blind cases, a missing corner and a brownout trip, plus the offline check. |
+| Competition preparation | Verify all eight views, all symptom entries and all six blind cases on the current revision. Extend coverage to any new features. |
+
+Keep configuration, approval, safety and test evidence from the moment each check applies.
+
 The robot project's README must help a new student build, simulate and trace one action from input to feedback. Include a short “I want to change…” table with actual file paths. Explain the controls, modes, owner priorities, safety behavior and troubleshooting. Link to the detailed reference material instead of copying it into several documents.
 
-Keep a small control-flow diagram and a state or sequence diagram for the hardest recovery path. Use real class and state names. Add feature diagrams when the feature exists. Keep versioned instructions for configuration, calibration, commissioning, telemetry, log retrieval, rollback and known limitations. Link decisions to their reasoning and tests. Define unfamiliar terms on first use.
+Near the top, link directly to `DEBUGGING.md`, `PIT_GUIDE.md`, `TELEMETRY.md` and `HARDWARE_COMMISSIONING.md` in the robot repository root. Keep versioned instructions for configuration, calibration, commissioning, telemetry, log retrieval, rollback and known limitations. Link decisions to their reasoning and tests. Define unfamiliar terms on first use.
+
+### Show how the robot works
+
+Use GitHub-compatible Mermaid in fenced `mermaid` blocks. Keep the first three diagrams in the robot README. Link directly from that README to the other five views if they need more space. A single diagram may cover two views when both paths stay easy to follow.
+
+| View | What a student should be able to trace |
+|---|---|
+| Architecture | Follow a flowchart from controls through command and subsystem owners to device adapters. Show which parts change in SIM. |
+| One robot cycle | Use a sequence diagram for the nominal 20 ms loop. Show input capture, scheduler, final safety check after the scheduler, dispatch and when feedback becomes available. |
+| Data flow | Follow controller and sensor values through a decision to the motor request. Show where actual measurements return and where to compare requested and measured motion. |
+| Drive | Trace stick axes through deadband, speed selection, ramping and coordinate conversion to the drivetrain request in actual execution order. Mark units, frame and vendor boundaries. |
+| Safety | Use a state or sequence diagram for the hardest recovery. Show the veto, neutral output, what must clear and when a fresh request can move the robot again. |
+| Power | Trace measurements, warning, confirmed trip, protection and recovery. Show what the driver sees and which conditions change output. |
+| AdvantageKit | Follow live inputs into the log and recorded inputs back through decisions during replay. Mark recorded pose, recomputed outputs and the hardware boundary. |
+| Hardware | Map SystemCore native CAN buses and PDH power branches separately to the Pigeon, module controllers, motors and sensors. Link the wiring record. Mark unknown connections pending. |
+
+Give each diagram a plain-English explanation and links to the relevant source files or wiring record. Use real class, method and state names where applicable. Aim for about 15 nodes or fewer per diagram. Split crowded diagrams. Add diagrams for mechanisms, complex states and coordinated actions as those features ship. Update affected diagrams, links and guides in the same pull request. Check rendering in GitHub or a compatible renderer and walk the arrows against code and tests.
+
+### Help a student debug
+
+Organize `DEBUGGING.md` by what the student observes. Give each symptom an obvious entry point. Shared checks can be linked.
+
+- **Starting up** — build fails, deployment fails, robot will not enable, or SIM works but hardware does not.
+- **Driving** — enabled but no motion, slow drive, wrong direction, unexpected spin, one bad module, or drift at rest.
+- **Sensors and power** — incorrect heading or odometry, intermittent CAN, missing PDH data, or brownouts.
+- **Visibility** — dashboard data or logs missing.
+
+For each symptom, give the immediate safe action, then rank likely causes by how common and easy to check they are. Name exact driver messages, indicators, log keys or commands as applicable. Explain healthy values with units or expected behavior. Link the responsible files and methods. Give a correction, a safe verification step and a clear point to stop and ask a mentor. Distinguish missing data from a healthy zero.
+
+Use Mermaid decision trees for branching diagnoses, including enabled but no motion. Show how to separate missing input, rejected demand, inhibited output and missing feedback. Disable and secure the robot before inspection. Isolate power before touching wiring. Never bypass protection or authorize movement from a guide.
+
+### Help the pit crew act quickly
+
+Keep `PIT_GUIDE.md` to one or two printed pages. Write for drivers and pit crew without a laptop full of source code. Include immediate stop conditions, visible symptoms and messages, safe checks in order, what evidence to save and when to call a mentor. Include loss of drive, unexpected motion, CAN or module faults and power trouble. Make critical instructions usable offline without opening links. Point to the longer guide for follow-up. Keep commissioning authority with the team under the spec.
+
+### Test the guides on desktop
+
+At integrated review, have the author or test harness prepare the cases due above as separate, shuffled SIM runs with hidden answers. Use synthetic configuration and fake devices only. For the complete set cover a wrong CAN ID with a missing corner, disconnected gyro, missing or invalid encoder offset, unapproved speed profile, disconnected controller and simulated brownout trip. Inject the trip indication explicitly and compare with a voltage warning alone. Check the actual specified response for each case, including any permitted fallback.
+
+An independent reader starts at the robot README with only the guides, driver messages and logs. Withhold injection details, source and hints until they record the likely fault area, evidence, safe next check and stop or recovery decision. Accept a safe way to distinguish plausible causes when observations cannot identify one cause. Never claim a missing device proves a wiring error. Check the answer against the hidden case. Record each result, first wrong turn and hints. Fix misleading instructions or missing diagnostics and repeat failed cases blind with fresh examples. Require all cases due to pass unaided. Print or preview the pit guide and use it offline for a stop decision. Record actual student TEST-04 evidence separately.
+
+### Project records
 
 For SystemCore, maintain these records in the implementation repository.
 
 | Record | Minimum contents |
 |---|---|
+| `DEBUGGING.md` | Symptom index, decision trees and verification steps |
+| `PIT_GUIDE.md` | Offline triage and escalation |
 | `TRACEABILITY.md` | Requirement ID, implementation location, test or procedure, result and evidence link |
 | `TELEMETRY.md` | Signal dictionary and how to diagnose one missing corner |
 | `HARDWARE_COMMISSIONING.md` | Stage, profile revision, build, operator, expected and actual results, evidence and open holds |
@@ -233,7 +291,7 @@ Apply the checks relevant to the change.
 
 ---
 
-### Lessons from VectorSpec
+### Common mistakes and how to catch them
 
 | What made changes hard | Prevention | Check |
 |---|---|---|
@@ -243,6 +301,3 @@ Apply the checks relevant to the change.
 | Comments needed a late project-wide rewrite | Explain physical reasons alongside new code | Have a fresh reader predict behavior before scaling |
 | Broad test wrappers hid individual failure cases | Map named scenarios before refactoring | Preserve historical cases and compare outputs |
 | Mock success could conceal unverified calibration | Keep physical evidence separate | Show what remains blocked in the handoff |
-
-
-The [original VectorSpec guidelines](https://github.com/longjw01/VectorSpec/blob/main/docs/coding-guidelines.md) already called for plain Java and teaching comments. The [simplification review](https://github.com/longjw01/VectorSpec/blob/main/SIMPLIFICATION_REVIEW.md) identified repeated decisions and difficult paths through intermediate objects. The [reader exercises](https://github.com/longjw01/VectorSpec/blob/main/verification/simplification-final-readers.md) document the limits of model-only evaluation. The [comment inventory](https://github.com/longjw01/VectorSpec/blob/main/verification/pretrial/comment-inventory.md) shows the breadth of the later comment sweep. This guide moves those checks into the first implementation and subsequent changes.
