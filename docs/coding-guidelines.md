@@ -43,6 +43,14 @@ flowchart TD
 
 This is a responsibility map. The implementation README must use the project's actual class names. A measurement comes from feedback and may arrive later than the request.
 
+### Follow one scheduler cycle
+
+1. Capture inputs and process logged values. Start with no intent for the new cycle.
+2. Run the WPILib scheduler once. The command submits this cycle’s request. Interruption invalidates it even if the command already ran.
+3. After scheduling, Drive checks current ownership, freshness and safety before dispatch. It also runs when no command submitted a request. Record the decision and separately record available device feedback.
+
+Check this order against the selected WPILib lifecycle. Subsystem periodic callbacks can run before command execution. Putting the only final check there risks using the previous request in this cycle. Putting it inside the command skips the check when the command is absent. Test cancellation after submission but before dispatch and verify neutral in that same cycle.
+
 ### One place answers each question
 
 - **Who owns this motor?** One subsystem owns the actuator. WPILib commands declare which subsystems they need. Commands request actions through their owner. Only the hardware adapter talks to the motor controller.
@@ -154,17 +162,7 @@ Follow OBS-01 through OBS-07. Keep control independent of storage and viewers. R
 
 ## 6. Require independent simplicity and readability reviews
 
-**An independent review is required before accepting each milestone below.** Use a student, mentor or separate coding agent who did not design or implement the change. Author self-review is useful preparation. It cannot satisfy the independent review.
-
-| Milestone | What the reviewer must check |
-|---|---|
-| First complete desktop behavior, before copying the design | Follow one successful request, one blocked request and recovery. Look for unnecessary forwarding methods and repeated decisions. |
-| New subsystem, new control pattern or major change to ownership, safety or recovery | Find the deciding method, the last safety check and the reason shown to the driver. Challenge the need for each new layer. |
-| Integrated software handoff before powered checkout or competition reuse | Trace interactions across subsystems, compare comments with actual code and verify the tests cover interruption and recovery. |
-
-One review can cover overlapping milestones. Record the revision, reviewer type, task, first point of confusion, evidence and outcome in the pull request or test report. If no independent reviewer is available, mark the milestone **REVIEW PENDING** and continue unrelated work.
-
-A wrong prediction caused by misleading code, an untraceable safety decision, contradictory comments or duplicated rules that can disagree must be fixed before acceptance. Recheck affected tasks independently after the fix. Limit style preferences to suggestions when both versions are clear. A reviewer proposing extra complexity must identify the failure it prevents.
+Use the [independent review checklist](review-checklist.md) for review timing, independence, evidence and rechecks. The exercise below tests whether a new reader can follow the code. A test suite alone cannot measure that.
 
 ### Reader exercise
 
@@ -236,5 +234,15 @@ Apply the checks relevant to the change.
 ---
 
 ### Lessons from VectorSpec
+
+| What made changes hard | Prevention | Check |
+|---|---|---|
+| Placeholder readings mixed with measured values | Mark validity at the source | Test missing data alongside genuine zero |
+| Several paths calculated the same target or reason | Compute once and log the final decision | Compare the displayed reason to the adapter result |
+| Readers had to chase state through wrappers | Put ownership and transitions in one discoverable place | Record the first wrong turn in §6 |
+| Comments needed a late project-wide rewrite | Explain physical reasons alongside new code | Have a fresh reader predict behavior before scaling |
+| Broad test wrappers hid individual failure cases | Map named scenarios before refactoring | Preserve historical cases and compare outputs |
+| Mock success could conceal unverified calibration | Keep physical evidence separate | Show what remains blocked in the handoff |
+
 
 The [original VectorSpec guidelines](https://github.com/longjw01/VectorSpec/blob/main/docs/coding-guidelines.md) already called for plain Java and teaching comments. The [simplification review](https://github.com/longjw01/VectorSpec/blob/main/SIMPLIFICATION_REVIEW.md) identified repeated decisions and difficult paths through intermediate objects. The [reader exercises](https://github.com/longjw01/VectorSpec/blob/main/verification/simplification-final-readers.md) document the limits of model-only evaluation. The [comment inventory](https://github.com/longjw01/VectorSpec/blob/main/verification/pretrial/comment-inventory.md) shows the breadth of the later comment sweep. This guide moves those checks into the first implementation and subsequent changes.

@@ -1,77 +1,93 @@
-# BIOCORESpec
+# BIOCORESpec • Team 4564
 
-Team 4564’s starting point for a Java swerve drivetrain on the FIRST Robotics Competition (FRC) SystemCore controller.
+**Can you tell why a robot refused to move?** Our first exercise is to push a simulated joystick forward, interrupt the drive command and see why holding the stick cannot restart the wheels. A student should be able to find the decision in Java, see it in a log and test a change safely.
 
-**Start here if you’re building the practice chassis.** This repository contains the requirements and coding guidelines. Build and test the robot software in a separate WPILib project. There is no robot program or Gradle wrapper to run here.
+BIOCORESpec is the design and development guide for our SystemCore swerve robot in the FIRST Robotics Competition (FRC). **Build in a separate robot project.** This repository has no runnable robot program or Gradle wrapper.
 
-| Document | Use it to answer |
-|---|---|
-| [SystemCore drivetrain foundation v1.7](2027-SystemCore-Foundation-v1.7.md) | What should the robot do? Which measurements are missing? What must pass before it moves? |
-| [Coding guidelines](docs/coding-guidelines.md) | How should we organize, explain, test and review the Java implementation? |
+[Start a project](#start-in-five-minutes) · [Choose an agent task](docs/agent-prompts.md) · [Check a milestone](docs/implementation-workflow.md) · [Review work](docs/review-checklist.md)
 
-## What we’re building first
+## What we are building
 
-The first milestone is a driveable development chassis (**DEV**) with field-relative driver control, adjustable speed, odometry, power monitoring, fault diagnostics, desktop simulation and AdvantageKit logging and replay. Odometry estimates where the robot has moved using the wheels and gyro.
+Our development chassis (DEV) starts with four steerable wheels, field-relative driving, adjustable speed, position tracking, power monitoring, diagnostics, simulation and AdvantageKit logging and replay. Field-relative means pushing forward keeps the same direction on the floor as the chassis turns. The plan puts the drivetrain and Pigeon gyro on native CAN 1 and the REV power distribution hub on CAN 0. CAN 2–4 stay reserved. No CANivore. Verify actual installation using spec §3.
 
-The team plans four new swerve modules with Kraken X60 drive motors, Kraken X44 steering motors and CANcoders. The drivetrain and Pigeon gyro share native SystemCore CAN 1. The REV power distribution hub uses CAN 0. CAN 2–4 are reserved for expansion. No CANivore is planned. Confirm the actual installation using §3 of the spec.
+The [VectorSpec review](https://github.com/longjw01/VectorSpec/blob/main/SIMPLIFICATION_REVIEW.md) found the same decisions being worked out in several places. That made it hard to tell which reading or rule caused an action. Here we test one complete example and have a fresh reader explain it before copying the design. Safety checks stay in place.
 
-Vision, mechanisms and autonomous motion are future work. The competition chassis (**COMP**) can reuse the software and tests. It needs its own wiring record, measurements, calibration and approvals.
+## Start in five minutes
 
-## How to use these documents
+The goal of setup is a robot workspace with one known set of instructions. No robot or measured dimensions are needed.
 
-1. **Choose a revision.** Give the implementation team both linked files from the same Git commit. Record that commit in the robot project. A later change here does not automatically update the robot.
-2. **Start the configuration interview.** Read §1, especially CFG-04, then open the §3 worksheets. Ask only for unresolved items relevant to the current stage. Keep chassis answers in the robot project’s `config/DEV.json`. Leave unknown dimensions, IDs and offsets unset. Zero and false can be real answers.
-3. **Check the software stack.** Follow §2 before choosing versions. Its release table is a historical checkpoint. Verify the installed board, image, Driver Station, WPILib, Phoenix and AdvantageKit together. Record blockers and continue independent desktop work.
-4. **Build one path end to end.** Use §§4–6 and the coding guidelines. Start with a simulated controller sample, follow it through Drive to fake hardware, and inspect the logged decision. Demonstrate both a valid request and an inhibited request.
-5. **Review the first working example before repeating it.** Use straightforward Java and write teaching comments with the code. Follow the [independent review procedure](docs/coding-guidelines.md#6-require-independent-simplicity-and-readability-reviews) for the first example, major control changes and integrated handoff. Record actual student feedback separately from coding-agent reviews.
-6. **Collect evidence.** Use §7 for acceptance, record results by requirement ID and list missing evidence. Use §8 when adapting the project for competition.
+1. Open an empty directory for a **new robot project**, or open the root of an existing one. Save existing changes. If you already have a pinned copy, use [task 2 or 4](docs/agent-prompts.md) instead of replacing it.
+2. From one reviewed BIOCORESpec commit copy the README, selected spec and whole `docs/` folder into `docs/biocore/` in that project. Keep the nested folders intact. Save the full source commit ID in `docs/biocore/REVISION`. Leave this repository’s maintenance instructions here.
+3. Tell the robot project's contributors and agents where to find that bundle. Add a pointer to its root instructions without replacing existing rules. Keep the bundle under version control. Check the source revision before work begins.
+4. Working with an agent? Copy [task 1](docs/agent-prompts.md#1-build-the-complete-robot-software) into a session opened in the **robot** workspace. For a short lesson use task 3. Working by hand? Follow [M0 and M1](docs/implementation-workflow.md) to check compatible tools and create or inspect the WPILib Java project. Check the template uses Team 4564 and the right Java compiler. Exclude the pinned bundle from formatters and verify it after project generation.
 
-For example, if the front-left encoder offset is unknown, leave it blank in the worksheet and use `null` in the real profile. The generated status report should name that corner and the calibration step. Desktop simulation can continue with separate synthetic values. Integrated drive stays inhibited.
+Suggested addition to the robot project's root `AGENTS.md` or contributor instructions
 
-## First task for a coding agent
+> Read `docs/biocore/REVISION` and the bundled README. Follow the pinned specification, coding guidelines, implementation workflow and review checklist. Preserve local changes. Report conflicting requirements before changing affected behavior. Desktop software work carries no authority to deploy or move hardware.
 
-Open the robot implementation workspace and make both documents available there. Copy this prompt into the coding session.
+<details>
+<summary>Optional first-time copy using Git Bash, macOS or Linux</summary>
 
-```text
-Read the Team 4564 SystemCore foundation v1.7 specification and coding
-guidelines in full. Record the source revision. Work on DEV stage A only.
+Run from the robot project root with a clean BIOCORESpec checkout next door. First select the reviewed commit in that checkout. This copies tracked files from the commit and stops if the destination exists.
 
-Inspect the existing project and available configuration evidence.
-Start the CFG-04 interview with the first small group of unresolved
-questions. Preserve unknowns and continue independent desktop work.
-Check SYS-05 and report which dependencies are verified or blocked.
-
-Implement a first desktop slice using the production decision path with
-fake IO. Show that an incomplete DEV profile blocks integrated drive,
-a separate SIM fixture can drive after neutral qualification, and an
-interrupted command cannot resume a held request. Add repeatable tests.
-
-Use straightforward Java inside WPILib commands. Write comments that
-explain unfamiliar concepts and why the robot behaves this way.
-Before copying this design, have an independent reviewer follow the
-request, diagnose a blocked output and locate a safe simulation change.
-Follow section 6 of the coding guidelines. Fix and recheck blocking
-findings. If review is unavailable, mark the milestone REVIEW PENDING.
-Do not claim student comprehension from an agent review.
-
-Report changed files, requirement IDs, commands run, results, missing
-evidence and remaining stage A work. Do not deploy, move hardware,
-invent calibration values or issue motion approvals.
+```bash
+(
+  set -eu
+  set -o pipefail
+  source_dir=../BIOCORESpec
+  revision=$(git -C "$source_dir" rev-parse --verify HEAD)
+  mkdir -p docs
+  mkdir docs/biocore
+  git -C "$source_dir" archive "$revision" README.md 2027-SystemCore-Foundation-v1.7.md docs |
+    tar -x -C docs/biocore
+  printf '%s\n' "$revision" > docs/biocore/REVISION
+)
 ```
 
-## When can the robot move?
+Check that REVISION matches the selected commit and that both `docs/biocore/README.md` and `docs/biocore/docs/agent-prompts.md` exist. If the copy failed, inspect the partial directory before trying again.
 
-| Stage | What happens |
+</details>
+
+## Where to find an answer
+
+| Question | Open |
 |---|---|
-| A | Build, test, simulate and replay on a computer. |
-| B | Inspect wiring and discover devices with the robot disabled. |
-| C | Check individual modules with supervised vendor tools on a secured chassis. |
-| C2 | Check integrated behavior on a secured fixture. Prove stops and recovery, including a frozen control loop. |
-| D and E | After C2 passes, perform approved low-speed floor tests and characterize the chassis. |
-| F | Practice at reviewed Normal limits and demonstrate diagnosis and rollback. Full speed requires separate evidence and approval. |
+| What must the robot do, and what measurements are missing? | [SystemCore v1.7](2027-SystemCore-Foundation-v1.7.md) §§1–3 for setup, §§4–6 for behavior, §7 for acceptance |
+| How can a sophomore follow the code? | [Coding guidelines](docs/coding-guidelines.md) |
+| Which software work comes next? | [Implementation workflow](docs/implementation-workflow.md) |
+| How do we challenge a design and recheck fixes? | [Independent review checklist](docs/review-checklist.md) |
+| How can I resume, diagnose a fault or adapt for competition? | [Ten agent tasks](docs/agent-prompts.md) |
 
-**A passing build does not authorize motion.** Use CFG-12 and the complete §7 procedure for entry conditions and sign-off. A log showing zero demand cannot prove the wheels stopped.
+## From laptop to chassis
 
-## Updating the documents
+```mermaid
+flowchart TD
+    A[Spec and coding guidelines] --> B[M0 and M1 • Check tools and setup]
+    B --> C[M2 • Demonstrate and review one action]
+    C --> D[M3 to M5 • Drive, safety and replay]
+    D --> E[M6 and M7 • Audit and handoff]
+    E --> F[Supervised commissioning with separate approvals]
+    F --> G[DEV practice]
+    G --> H[Reuse software and tests for COMP]
+    H --> I[New profile and fresh commissioning]
+```
 
-Keep shared requirements here and robot-specific evidence with the implementation. When proposing a behavior change, identify the affected requirement IDs, explain why the change is needed and update the acceptance cases. Keep the guide and README aligned with the selected spec. Record unresolved conflicts before implementing affected behavior.
+**First example.** If the front-left encoder offset is missing, record `null` in the real profile. Zero might be a genuine measurement. The generated status report should identify the corner and next calibration step. Keep integrated motion inhibited. Use separate synthetic data to test driving on the computer.
+
+Software milestones M0–M7 include tests, teaching comments and independent reviews. The first demo leaves more work. A software package can be ready while the student handoff is still pending under TEST-04. Check the final requirement map for passed tests, missing evidence and responsible people. A historical release table cannot establish current library compatibility. Check SYS-05.
+
+**Physical work needs separate permission.** Use CFG-12 and all of spec §7. Stage A covers desktop checks. B is disabled discovery. C covers supervised individual devices. C2 proves integrated stop and recovery on a secured fixture. A logged zero alone cannot establish a physical stop. D and E cover approved floor checkout and measurements. F covers reviewed Normal practice. Never use this summary to authorize motion.
+
+Once competition chassis (COMP) hardware is known, start fresh installation records and approvals under §8. Vision, mechanisms and autonomous motion require future work. Keep Full locked on COMP.
+
+## New terms
+
+- **WPILib** provides the programming tools and libraries used by FRC teams.
+- **CAN** is a wired network for devices on the robot.
+- **IO** means input and output. A fake IO adapter records requests without moving a motor.
+- **SIM** means computer simulation. **Replay** runs decision code on recorded inputs.
+- **Commissioning** means inspecting and testing the physical robot in controlled steps. Codes like CFG-04 identify requirements you can search for in the spec.
+
+## Updating the design
+
+Propose changes here with affected IDs, reasons and acceptance tests. Keep measurements and results in the robot project. Updating BIOCORESpec does not change a pinned robot project automatically. Use task 4 to adopt an approved revision.
