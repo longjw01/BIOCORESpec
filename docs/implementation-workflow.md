@@ -1,6 +1,6 @@
 # Building the SystemCore drivetrain in eight milestones
 
-Use this workflow in the robot implementation project after [setup](../README.md). M0–M7 organize software work. The spec’s “First milestone” describes the eventual physical demonstration. The [SystemCore specification](../2027-SystemCore-Foundation-v1.7.md) §7 defines commissioning stages A–F, including C2. **M7 prepares the software package. Student handoff needs separate TEST-04 evidence. Only the commissioning process can authorize robot motion.**
+Use this workflow in the robot implementation project after [setup](../README.md). M0–M7 organize software work. The spec’s “First milestone” describes the eventual physical demonstration. The [SystemCore specification](../2027-SystemCore-Foundation-v1.8.md) §7 defines commissioning stages A–F, including C2. **M7 prepares the software package. Student handoff needs separate TEST-04 evidence. Only the commissioning process can authorize robot motion.**
 
 ## How to work through a milestone
 
@@ -48,7 +48,7 @@ Extend the reviewed example to all four corners. Implement §4, including headin
 
 ## M4 — Complete safety, fault handling and power monitoring
 
-Use M3’s working requests to test §5 and CFG-12/13 under load in fake hardware. Inject stale data, a controller reset, missing permission, a failed write and brownout. Inject one failed neutral write. Verify attempts to neutralize all eight reachable motors continue despite the failure, OUTPUT_FAILED latches and old demand cannot return. Compare a lost power distribution reading with a critical drivetrain fault.
+Exercise PWR-02 through PWR-06. Verify unchanged healthy response under combined steering and drive demand. Keep future load coordination dormant until needed. Use M3’s working requests to test §5 and CFG-12/13 under load in fake hardware. Inject stale data, a controller reset, missing permission, a failed write and brownout. Inject one failed neutral write. Verify attempts to neutralize all eight reachable motors continue despite the failure, OUTPUT_FAILED latches and old demand cannot return. Compare a lost power distribution reading with a critical drivetrain fault.
 
 **Exit when** each software fault test shows the required response, driver message and recovery, including interruption and failed recovery attempts. Document the independent stop mechanism and C2 measurement plan. A scheduler test cannot establish what the motors do when Java freezes.
 

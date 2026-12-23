@@ -1,6 +1,6 @@
 # Independent review checklist
 
-Use this procedure to decide whether a software milestone is ready. Keep the review record in the pull request or test report. **Software acceptance never authorizes motion.** The [SystemCore specification](../2027-SystemCore-Foundation-v1.7.md) governs commissioning and motion permits.
+Use this procedure to decide whether a software milestone is ready. Keep the review record in the pull request or test report. **Software acceptance never authorizes motion.** The [SystemCore specification](../2027-SystemCore-Foundation-v1.8.md) governs commissioning and motion permits.
 
 ## When to review
 
@@ -36,7 +36,7 @@ For each review apply the relevant checks below. At the integrated audit cover a
 | Challenge | Evidence to seek |
 |---|---|
 | Compliance and functionality | Trace each applicable ID to code and evidence. Would an always-neutral robot pass? Check positive output and recovery. |
-| FRC engineering and safety | Verify scheduler ordering, vendor compatibility, device ownership and limits. Challenge stale demand, retained writes, missing configuration and loss of feedback. |
+| FRC engineering and safety | Verify scheduler ordering, vendor compatibility, device ownership and limits. Distinguish sag, limiting and a real trip. Look for double-counted loads and unnecessary performance caps. Challenge stale demand, retained writes, missing configuration and loss of feedback. |
 | Simplicity, readers and comments | Remove a proposed layer mentally. What breaks? Compare explanations with actual timing and physical effects. Distinguish agent feedback from student evidence. |
 | Test quality | Verify the production path, time boundaries, adverse sequences and observed results. Check that the test can detect the defect. |
 | Maintenance and documentation | Locate a calibration, identify invalidated checks and restore a matching build using only the instructions. |

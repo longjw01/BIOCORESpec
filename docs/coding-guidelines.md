@@ -4,7 +4,7 @@
 
 Write for a high-school sophomore who knows variables, loops, conditionals, methods and classes. Assume this is their first season using WPILib. A student should be able to predict what the robot will do, find the line that decides it, and safely change one behavior in simulation.
 
-These are team-wide guidelines. Examples use [SystemCore v1.7](../2027-SystemCore-Foundation-v1.7.md). The selected robot specification governs behavior, safety, architecture and acceptance. Keep project-specific values there and in the approved configuration. If a requirement conflicts with another rule, show the conflict, keep affected motion inhibited and continue independent work. Never quietly change behavior to simplify code.
+These are team-wide guidelines. Examples use [SystemCore v1.8](../2027-SystemCore-Foundation-v1.8.md). The selected robot specification governs behavior, safety, architecture and acceptance. Keep project-specific values there and in the approved configuration. If a requirement conflicts with another rule, show the conflict, keep affected motion inhibited and continue independent work. Never quietly change behavior to simplify code.
 
 **Must** marks a condition for accepting the affected work. **Should** is a preference. Explain exceptions briefly in review. A requirement to keep code understandable never excuses deleting safety checks or hiding failures.
 
@@ -138,7 +138,7 @@ This helper only determines whether a sample is new. The caller must still check
 3. **Plan every exit.** Define ordinary release, interruption, disable, stale demand, partial device failure and recovery. A default command can drive during teleop when the spec permits it. The final output check must still run without a command. A frozen application requires independent stop protection and physical evidence.
 4. **Keep faults local to their dependencies.** A stale steering reading can invalidate the entire drivetrain. A missing viewer alone should leave healthy manual drive available. Preserve every cause, show the driver the most useful action and follow the specified recovery. Never catch and ignore a device error.
 5. **Make diagnosis possible.** Log input, selected owner, target, permission, final request and measured response separately. Mark unavailable feedback unknown. Separate a command acknowledgment from later evidence of actual motion.
-6. **Use existing library responsibilities.** For SystemCore v1.7, Phoenix owns the real pose estimator. AdvantageKit records inputs and decisions. Replay uses the recorded inputs to recompute application decisions. Simulation models physical response independently. Keep real hardware closed in desktop modes.
+6. **Use existing library responsibilities.** For SystemCore v1.8, Phoenix owns the real pose estimator. AdvantageKit records inputs and decisions. Replay uses the recorded inputs to recompute application decisions. Simulation models physical response independently. Keep real hardware closed in desktop modes.
 7. **Keep installation data honest.** Follow the selected profile and configuration interview. Unknown wiring stays unknown. Never borrow another chassis's offsets, manufacture an approval, or make an incomplete real profile appear ready by substituting simulation values.
 
 ### SystemCore implementation checks
