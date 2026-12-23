@@ -23,7 +23,8 @@ Vision, mechanisms and autonomous motion are future work. The competition chassi
 2. **Start the configuration interview.** Read §1, especially CFG-04, then open the §3 worksheets. Ask only for unresolved items relevant to the current stage. Keep chassis answers in the robot project’s `config/DEV.json`. Leave unknown dimensions, IDs and offsets unset. Zero and false can be real answers.
 3. **Check the software stack.** Follow §2 before choosing versions. Its release table is a historical checkpoint. Verify the installed board, image, Driver Station, WPILib, Phoenix and AdvantageKit together. Record blockers and continue independent desktop work.
 4. **Build one path end to end.** Use §§4–6 and the coding guidelines. Start with a simulated controller sample, follow it through Drive to fake hardware, and inspect the logged decision. Demonstrate both a valid request and an inhibited request.
-5. **Collect evidence.** Use §7 for acceptance, record results by requirement ID and list missing evidence. Use §8 when adapting the project for competition.
+5. **Review the first working example before repeating it.** Use straightforward Java and write teaching comments with the code. Follow the [independent review procedure](docs/coding-guidelines.md#6-require-independent-simplicity-and-readability-reviews) for the first example, major control changes and integrated handoff. Record actual student feedback separately from coding-agent reviews.
+6. **Collect evidence.** Use §7 for acceptance, record results by requirement ID and list missing evidence. Use §8 when adapting the project for competition.
 
 For example, if the front-left encoder offset is unknown, leave it blank in the worksheet and use `null` in the real profile. The generated status report should name that corner and the calibration step. Desktop simulation can continue with separate synthetic values. Integrated drive stays inhibited.
 
@@ -44,6 +45,14 @@ Implement a first desktop slice using the production decision path with
 fake IO. Show that an incomplete DEV profile blocks integrated drive,
 a separate SIM fixture can drive after neutral qualification, and an
 interrupted command cannot resume a held request. Add repeatable tests.
+
+Use straightforward Java inside WPILib commands. Write comments that
+explain unfamiliar concepts and why the robot behaves this way.
+Before copying this design, have an independent reviewer follow the
+request, diagnose a blocked output and locate a safe simulation change.
+Follow section 6 of the coding guidelines. Fix and recheck blocking
+findings. If review is unavailable, mark the milestone REVIEW PENDING.
+Do not claim student comprehension from an agent review.
 
 Report changed files, requirement IDs, commands run, results, missing
 evidence and remaining stage A work. Do not deploy, move hardware,
