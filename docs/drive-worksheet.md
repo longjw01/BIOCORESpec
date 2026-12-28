@@ -25,7 +25,7 @@ For an asymmetric chassis, use the X and Y columns below instead. X points forwa
 
 ## 2. Confirm assignments at disabled discovery
 
-All four modules and the Pigeon use native CAN 1. The REV PDH uses CAN 0.
+DEV starts with all four modules and the Pigeon on native CAN 2 (S2) in classic mode. The REV PDH uses CAN 0. If the plan changes, update the wiring record and profile together before verification.
 
 | Pigeon model | Pigeon ID | Mount yaw ° | Pitch ° | Roll ° | PDH ID |
 |---|---|---|---|---|---|
