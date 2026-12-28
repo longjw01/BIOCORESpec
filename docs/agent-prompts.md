@@ -9,6 +9,8 @@ Work in the robot project. Read docs/biocore/REVISION, the bundled README,
 the entire selected robot specification, coding guidelines, implementation
 workflow and review checklist. Verify the source and inspect the workspace.
 Preserve existing work. Verify the generated robot root and starter build before M0.
+Check the selected Commands v2 layout against SW-02 before scaling.
+Include the SW-03 scheduling test at M3. Apply NEXT-02 when adding mechanisms.
 Use SYS-01 and SYS-05. Do not create a nested project.
 
 Read the student drive overview. Keep SAFE-03 defaults desktop-only.
@@ -48,6 +50,7 @@ Never invent a measurement or approval, deploy or operate hardware.
 Read docs/biocore/ and its REVISION. Resume the requested or last recorded delivery.
 Default to Foundation when unspecified. Stop at its exit. Check actual code, tests and evidence against the last handoff.
 Preserve working code and unrelated edits. Reopen invalidated checks.
+Check SW-02 organization and SW-03 ownership at the applicable milestones.
 Check DOC-01 guides and TEST-04 evidence for the current milestone.
 Finish missing work, run independent reviews and rechecks, and report
 changes, evidence, remaining gaps and physical holds. Desktop only.
@@ -65,7 +68,7 @@ Show incomplete DEV blocking motion. Use synthetic inputs through the
 real bindings to demonstrate successful SIM drive, interruption, held
 stick rejection and recovery. Show adapter outputs and logged reasons.
 Diagram the SIM path and document its troubleshooting steps only.
-Obtain M1 architecture review before scaling. Run the M2 complexity and
+Compare actual packages with SW-02. Obtain M1 architecture review before scaling. Run the M2 complexity and
 reader exercise, fix and recheck. Report tests,
 gaps and next milestones. Do not claim stage A or full completion.
 ```
@@ -90,7 +93,9 @@ Report conflicts, invalidated checks and remaining hardware work.
 ```text
 Read docs/biocore/ and audit the implementation independently using its
 review checklist. Verify DOC-01 and TEST-04 at their milestones.
-Keep blind exercises separate from source inspection.
+Finish applicable blind exercises before inspecting source. Challenge
+SW-02 navigation and SW-03 ownership at their milestones. For extensions,
+check NEXT-02 including early completion and independent operation.
 Read-only desktop review. Try to make an always-neutral
 drive, stale demand or incorrect configuration pass the tests. Trace a
 valid command to dispatch. Report findings with severity, IDs,

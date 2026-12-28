@@ -24,7 +24,7 @@ Build the [robot documentation](coding-guidelines.md#8-leave-the-next-student-a-
 
 ## M0 — Understand the requirements and check compatibility
 
-Start with the documents in `docs/biocore/` and the source commit in `docs/biocore/REVISION`. Read the specification and guidelines. Inspect existing software, equipment records and available CFG-04 inputs. Foundation runs with no physical answers. For hardware, use the [worksheet](drive-worksheet.md) and [guide](measurement-guide.md). Start a requirement map separating desktop tests from measurements that need a robot.
+Identify the selected Commands v2 template and the existing package layout. Start with the documents in `docs/biocore/` and the source commit in `docs/biocore/REVISION`. Read the specification and guidelines. Inspect existing software, equipment records and available CFG-04 inputs. Foundation runs with no physical answers. For hardware, use the [worksheet](drive-worksheet.md) and [guide](measurement-guide.md). Start a requirement map separating desktop tests from measurements that need a robot.
 
 Open the [already built project](../README.md#check-the-project). Use the new project for the probe or an isolated copy if it contains working code. Verify the wrapper, JDK, team 4564, SystemCore target and the [selected stack](../README.md#what-to-install). Check that Commands v2 is present and its scheduler runs exactly once per cycle. Keep the bundled design outside formatting and generation. Compare it to its source commit after building.
 
@@ -53,6 +53,8 @@ If the next error names a plugin, a vendor library or a compiler task, record th
 
 ## M1 — Create the project and configuration
 
+**SW-02 architecture review.** Compare the actual Java packages with the [team conventions](coding-guidelines.md#organize-a-command-based-project). Show the first subsystem and IO boundary, the intended default command and its binding location. Check for unused template examples and explain deviations. Record the independent decision before accepting M1 or repeating this design.
+
 Use the UNREVIEWED defaults in SAFE-03 for desktop fixtures only. Test rejection of incomplete real profiles and missing CFG-12 motion limits. With a working desktop stack, create or adapt the WPILib project. Identify where controller inputs enter, where Drive decides, and where the device adapter sends outputs. Sketch that path using actual class names. Keep real devices closed in simulation and replay.
 
 Implement the DEV profile, validation, concise missing-item messages and packaging checks in CFG-01 through CFG-12. **Exit when** an incomplete DEV profile builds and reports missing fields safely, a mismatched package fails closed, and tests prove that zero, false and unknown remain distinct. Show that the packaged program starts from an empty working directory.
@@ -65,11 +67,15 @@ Build the smallest forward and reverse path using the production binding, comman
 2. Document the exact port mapping, keys, launch profile and how to open the Drive view in the robot README. Show motion from modeled state, requested versus simulated speed and the current blocking reason. Make the GUI useful without connected hardware.
 3. Run [First successful drive](../README.md#first-successful-drive) under TEST-01. Have a fresh reader reproduce it. If headless, finish the automated tests, record the live check as pending and leave the exact steps for the team's laptop.
 
+Have the reader locate the binding, command, subsystem, speed setting and adapter without a walkthrough. Record the first detour on both the successful and blocked paths.
+
 **Exit when** the scripted checks, visible drive exercise, independent reader exercise and [complexity review](coding-guidelines.md#complexity-review) pass. Keep dependent acceptance pending until then. Continue unrelated work. This demonstration does not complete stage A.
 
 ## M3 — Complete drivetrain and driver controls
 
 Extend the reviewed example to all four corners. Implement §4, including heading reference, speed selection, ramping, precision, directional pad and wheel lock. Connect the real adapter behind configuration and permission checks. Leave real motion inhibited without the required evidence.
+
+**SW-03 scheduling check.** With the WPILib scheduler and simulated outputs, start from nonzero manual demand. Schedule a command requiring only a test subsystem. Verify it executes while Drive keeps its default owner and continues driving. Then schedule an interrupting test command requiring Drive. Verify same-cycle neutral, no retained request and DRV-04 rearm before new motion after control returns. This test grants no other command drive authority. Keep the test subsystem out of production.
 
 **Exit when** automated checks demonstrate correct corner order, signs and units, field-relative commands at several headings, simultaneous inputs, combined translation and rotation limits, and ordinary stick release. Verify the ramp to zero drive with active azimuth hold. Verify D-pad ramp and immediate two-axis neutral on release. Separately test inhibition from nonzero demand. It bypasses the ramp and requests neutral on both drive and steering.
 

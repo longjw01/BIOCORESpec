@@ -62,6 +62,8 @@ For a new project, install the tools, create and build the Java project, then co
 
 ### Check the project
 
+Keep the Commands v2 layout recognizable as you add features. Start with the [team package conventions and examples](docs/coding-guidelines.md#organize-a-command-based-project). At M1 review the actual layout. At M3 test independent commands alongside driving. The future elevator and arm example requires no extra hardware or production code for Foundation.
+
 Run each command separately. Stop on an error and use [Java and Gradle troubleshooting](docs/implementation-workflow.md#if-gradle-or-java-fails-before-compilation).
 
 ```powershell

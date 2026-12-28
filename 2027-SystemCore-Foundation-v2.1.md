@@ -128,6 +128,10 @@ Trace each drive and steering path from the last fresh application command to th
 
 **SW-01** RobotContainer binds one Xbox controller. A WPILib default command requires Drive. Drive owns every drivetrain write, with a final safety check. Its IO adapter alone touches Phoenix. Supply real, physics simulation and replay IO. Keep power and health observation separate. Use ordinary command requirements for interruption. No parallel scheduler or global actuator arbiter. Document one example tracing a stick movement through to the motor request.
 
+**SW-02 • Project organization.** Start from the selected WPILib Commands v2 template. Follow the [team package conventions](docs/coding-guidelines.md#organize-a-command-based-project). Make each subsystem, its commands, configuration and IO easy to find. Preserve SW-01 ownership and the order of input capture, scheduling and final dispatch through refactors. Record any proposed exception, its reason and the independent review decision before adopting it.
+
+**SW-03 • Concurrent commands.** Give each independently controlled mechanism a subsystem owner. Commands must require the subsystems they control. Justify any additional reservation. Use WPILib compositions for coordinated actions. Check what the entire composition reserves from start to finish, including when one child ends early. Preserve independent operation whenever permitted. A valid scheduler owner alone cannot renew an old request. Define what each subsystem must do on completion, interruption, timeout, disable and fault before allowing concurrent motion. Apply NEXT-02 when adding mechanisms.
+
 **DRV-01** Use meters, seconds and radians internally. Robot +X forward, +Y left, positive yaw counterclockwise viewed from above. Use FL, FR, BL, BR everywhere. For the cited beta, field origin is center, +X toward blue and +Y left when facing +X. Verify against installed season documentation before using field geometry. Use a single Phoenix estimator on hardware. On other release families use the documented season axes and derive alliance forward geometrically. Before establishing a field reference, label odometry LOCAL. Local field-relative driving requires a usable heading, not a known match pose.
 
 **DRV-02** Driver USB 0 default, configurable. Negate left Y for forward, left X for left and right X for CCW. Apply deadband once. For translation magnitude or absolute rotation m, output zero through 0.10, otherwise (min(m,1) − 0.10)/0.90 with original direction or sign. Set redundant Phoenix request deadbands to zero. Never normalize a zero vector. Clamp normalized translation vectors to unit length.
@@ -346,9 +350,25 @@ Use this table as the practical checklist. Apply PWR-06 where relevant. Record p
 
 **NEXT-02** Add vision through timestamped pose observations with uncertainty and explicit frame conversion. Add autonomous through robot-relative speed requests requiring Drive. Apply PWR-04 through PWR-06 to each new load. Add mechanisms as separate subsystems with their own outputs and fault handling. Coordinated commands declare resource ownership. Each extension adds simulation, replay and independent failure tests. Do not instantiate absent systems. Keep manual drive usable when optional capabilities are absent.
 
+For each new mechanism, identify shared feedback, collision clearances, stability limits and electrical dependencies. Define permitted overlap, enforced interlocks, safe holding or stopping and recovery. Apply these constraints to individual commands as well as sequences. Test both start orders, simultaneous starts, early completion, cancellation, timeout, a stalled mechanism and loss of required feedback. Check affected outputs and recovery while independent operations continue when safe. Include drive acceleration during operation under PWR-05/06. TEST-04 still governs autonomous authorization.
+
 **First milestone** — A student can start from a clean checkout, explain a motion inhibit, drive the development chassis field-relative, measure odometry error, retrieve a log and replay the driver decisions. Competition readiness requires separate evidence on the competition build.
 
 ## 9. Review traceability
+
+### v2.1 amendment for command organization and coordination
+
+A project can follow the template yet interrupt manual driving when an operator prepares to score. SW-02 and SW-03 add organization and ownership checks. NEXT-02 now requires interaction tests as mechanisms arrive. These additions supersede no prior requirements and change no operating permissions.
+
+| Changed ID | Acceptance and migration for existing projects |
+|---|---|
+| SW-02 | At M1 compare the actual package tree with the team conventions. Review deviations before expanding. Repeat the M2 reader trace after moves. |
+| SW-03 | At M3 demonstrate both independent and conflicting commands with the real scheduler and simulated outputs. |
+| NEXT-02 | On each extension, check the interaction cases above with PWR-04/05/06 and TEST-04. Foundation needs no additional mechanism. |
+
+When adopting this revision, follow [the bundle migration procedure](docs/agent-prompts.md#4-apply-a-specification-change). Preserve working behavior, update diagrams and repeat affected checks.
+
+### Historical review cases
 
 The entries below map the 22 v1.5 final review scenarios to their primary v2.1 requirements. They track specification coverage only. Record implementation and hardware evidence separately.
 
