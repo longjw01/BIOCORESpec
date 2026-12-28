@@ -43,6 +43,42 @@ flowchart TD
 
 This is a responsibility map. The implementation README must use the project's actual class names. A measurement comes from feedback and may arrive later than the request.
 
+### Organize a command-based project
+
+Use the selected [WPILib Commands v2 structure](https://docs.wpilib.org/en/stable/docs/software/commandbased/structuring-command-based-project.html) as a starting point. The following are team conventions under SW-02. Paths start inside the robot's Java package.
+
+- Subsystem classes must live under `subsystems/`. Dedicated command classes must live under `commands/`. Group related files by mechanism as the project grows.
+- Keep lifecycle and initialization in `Robot`. Wire subsystems, default commands and buttons in `RobotContainer`. Subsystems own output decisions. Keep each device adapter with its owner, including simulation implementations where practical.
+- Give each setting one authoritative home. Keep measured robot configuration separate from desktop estimates. Remove unused generated examples after checking references. Preserve existing team functionality.
+
+**Foundation example** — follow a forward request from the binding to Drive and its adapter.
+
+```text
+Robot.java
+RobotContainer.java
+commands/drive/TeleopDrive.java
+subsystems/drive/Drive.java
+subsystems/drive/DriveIO.java
+subsystems/drive/DriveIOPhoenix.java
+subsystems/drive/DriveIOSim.java
+```
+
+**Possible additions for a later robot** — create files only when the behavior exists.
+
+```text
+commands/elevator/MoveElevator.java
+commands/arm/MoveArm.java
+commands/sequences/PrepareToScore.java
+subsystems/elevator/Elevator.java
+subsystems/arm/Arm.java
+```
+
+These names illustrate one layout. Prefer a dedicated command for substantial behavior when it helps a student follow its requirements, execution and interruption. A simple action may use an inline command or a named subsystem factory. Avoid a class that only forwards a call.
+
+**Who can still drive?** Suppose the driver steers while `PrepareToScore` coordinates Elevator and Arm. That composition should require Elevator and Arm, leaving Drive free for its default command. A later step requiring Drive in the same ordinary sequence would reserve Drive from the start. Ask the reader to predict that difference before running the test. See [WPILib command compositions](https://docs.wpilib.org/en/stable/docs/software/commandbased/command-compositions.html).
+
+Separate requirements allow concurrent scheduling. Before moving an arm through the elevator's path, verify clearance from feedback, including when the arm is commanded alone. If one action ends early, the subsystem must still enforce its defined stop or hold. Follow SW-03 and NEXT-02.
+
 ### Follow one scheduler cycle
 
 1. Capture inputs and process logged values. Start with no intent for the new cycle.

@@ -47,6 +47,14 @@ For each review apply the relevant checks below. At the integrated audit cover a
 | Test quality | Verify the production path, time boundaries, adverse sequences and observed results. Check that the test can detect the defect. |
 | Maintenance and documentation | Locate a calibration, identify invalidated checks and restore a matching build using only the instructions. |
 
+### Challenge ownership and concurrency
+
+Run these checks after any applicable blind exercises. Record expected and observed owners, requests and outputs against the reviewed revision.
+
+- **M1–M2, SW-02.** Compare actual packages with the [team conventions](coding-guidelines.md#organize-a-command-based-project). At M2 ask the reader to find the default command, its binding, limit and output owner. Where would an independent elevator action go? Record wrong turns. Check for misleading starter code or pure forwarding.
+- **M3, SW-03.** Inspect the [scheduler exercise](implementation-workflow.md#m3--complete-drivetrain-and-driver-controls). Would an always-neutral Drive pass? Would a second command that never actually starts pass? Check fresh motion before, during independent work and after recovery from interruption.
+- **When a mechanism is added, NEXT-02.** Compare intended and actual ownership across the entire composition. Try an early finish while another child continues, a blocked action outside the sequence and each documented dependency failure. Verify the specified stop or hold, permitted overlap, recovery and isolation. Require the NEXT-02 interaction cases, PWR-04/05/06 evidence and TEST-04 checks for the extension.
+
 ## Resolve findings and decide
 
 Give each finding an ID, severity, affected requirement or document, reproducible evidence, failure scenario, proposed fix, verification method and status. Combine duplicates. Check claims against authoritative sources before editing.
