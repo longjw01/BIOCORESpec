@@ -1,6 +1,6 @@
 # Drivetrain worksheet
 
-[Fillable PDF](drive-worksheet.pdf) · [How to measure and calibrate](measurement-guide.md) · [Commissioning requirements](../2027-SystemCore-Foundation-v2.1.md#7-acceptance-and-build-sequence)
+[Fillable PDF](drive-worksheet.pdf) · [How to measure and calibrate](measurement-guide.md) · [Commissioning requirements](../2027-SystemCore-Foundation-v2.2.md#7-acceptance-and-build-sequence)
 
 **Skip this for simulation.** Work on a copy in the robot project, outside the pinned design. Use one format. A matching Tuner X export can replace entries it supplies. Leave unknowns blank. Enter actual zeros explicitly.
 
@@ -25,7 +25,7 @@ For an asymmetric chassis, use the X and Y columns below instead. X points forwa
 
 ## 2. Confirm assignments at disabled discovery
 
-All four modules and the Pigeon use native CAN 1. The REV PDH uses CAN 0.
+DEV starts with all four modules and the Pigeon on native CAN 2 (S2) in classic mode. The REV PDH uses CAN 0. If the plan changes, update the wiring record and profile together before verification.
 
 | Pigeon model | Pigeon ID | Mount yaw ° | Pitch ° | Roll ° | PDH ID |
 |---|---|---|---|---|---|
