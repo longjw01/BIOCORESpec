@@ -96,7 +96,9 @@ Implement PWR-01 through PWR-03 and the DEV planning row of PWR-04. Run the non-
 
 Run the integrated controls and faults against the §6 simulation. Compare estimated motion with independent simulated motion. Save an AdvantageKit log from the first disabled drive evaluation through driving, interruption and recovery. Replay it without live controls or device writes.
 
-**Exit when** the replay matches TEST-01, a missing cycle is detected, the driver can identify a failed corner from the displayed reason, and desktop tests cover unavailable logging and disconnected viewers. Link the log, comparison and telemetry guide. Separate desktop timing results from target measurements.
+Run the [Windows 3D drive exercise](../README.md#drive-in-3d-at-m5). Document the exact NetworkTables and log fields, module order, SIM starting frame, field origin, input mapping and log location in the robot README. Use one common display transform if the viewer and SIM frames differ. Verify forward, left and positive yaw before judging drift. Keep the keyboard option usable for turning and POV. Record the interactive result separately from scripted tests.
+
+**Exit when** the live 3D and playback checks pass, the replay matches TEST-01, a missing cycle is detected, the driver can identify a failed corner from the displayed reason, and desktop tests cover unavailable logging and disconnected viewers. Link the log, comparison and telemetry guide. Separate desktop timing results from target measurements.
 
 ## M6 — Check integration and specification coverage
 

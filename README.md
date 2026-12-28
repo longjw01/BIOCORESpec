@@ -14,7 +14,7 @@ Simulation needs no hardware answers. For a rectangular chassis, start with the 
 
 We’re starting with a practice chassis that has four swerve modules. Each wheel can turn and drive independently, so the robot can move sideways while rotating. With field-relative driving, pushing the stick forward keeps the robot moving in the same direction on the field as it turns.
 
-The first version covers driving, adjustable speed, position tracking and power protection. Students will be able to simulate the drivetrain on a computer and use AdvantageKit to record and replay what happened during a drive.
+The first version covers driving, adjustable speed, position tracking and power protection. Students can start with a simple desktop simulation. The Practice milestone adds [live 3D driving in AdvantageScope](#drive-in-3d-at-m5) and AdvantageKit replay.
 
 The goal is to reuse the software and tests on the competition robot. That robot will need its own measurements, calibration and safety checks. Vision, autonomous driving and other mechanisms come later.
 
@@ -45,7 +45,7 @@ For a new project, install the tools, create and build the Java project, then co
 | [WPILib installer](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.1-1.0-beta) | **2027.1-1.0-beta** on 64-bit Windows 11. Choose the matching Windows download in the release notes, mount the ISO and run the installer. Include the supplied VS Code and Java tools. Open that WPILib VS Code. |
 | Java and Gradle | JDK **25**, GradleRIO **2027.1-1.0-beta**, Gradle **9.4.1** via the project wrapper. No global Gradle install. |
 | [Phoenix 6](https://raw.githubusercontent.com/wpilibsuite/vendor-json-repo/main/2027.1-1/Phoenix6-frc2027.1-1-beta-1.json) and [AdvantageKit](https://github.com/Mechanical-Advantage/AdvantageKit/releases/download/v27.0.0-beta-1/AdvantageKit.json) | **27.0.0-beta-1** for both. Select regular Phoenix 6, without Phoenix Replay. Add these to the robot project after the starter build. |
-| [AdvantageScope](https://github.com/Mechanical-Advantage/AdvantageScope/releases/tag/v27.0.0-beta-2) | **27.0.0-beta-2** for inspecting logs. Check compatibility at M0. The first drive uses the simulation window. |
+| [AdvantageScope](https://github.com/Mechanical-Advantage/AdvantageScope/releases/tag/v27.0.0-beta-2) | **27.0.0-beta-2** for logs and [3D driving at M5](#drive-in-3d-at-m5). Check compatibility at M0. The first drive uses the simulation window. |
 | [Phoenix Tuner X Preview](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/CTR-Phoenix.md) | Hardware only. Use Preview **2027.0.X** with Phoenix device firmware **27.0.X**. |
 
 **Before connecting a robot**, match SystemCore OS **2027.1.x** to the actual board revision. [Image 2027.1.0-beta-release-271](https://github.com/LimelightVision/systemcore-os-public/releases/tag/limelightosr-2027.1.0-beta-release-271) is for Beta boards. Use [FIRST Driver Station 2027.1.0-beta](https://github.com/wpilibsuite/FirstDriverStation-Public/releases/tag/v2027.1.0-beta). NI Driver Station is incompatible. Skip imaging and Driver Station setup for desktop SIM.
@@ -145,6 +145,17 @@ In the **robot project**, use [agent prompt 3](docs/agent-prompts.md#3-first-des
 5. Disable while driving. The drive request must go neutral immediately. Re-enable with the stick held. It must stay blocked until you center, wait for **Ready** and give a new command. Disable and stop the simulation when done.
 
 **No movement?** Check SIM mode, port 0, enable state and the displayed reason. A missing Drive view means the M2 visualization or its launch settings need checking. [Turning and other controls](docs/how-the-robot-drives.md) come later.
+
+### Drive in 3D at M5
+
+**Practice milestone, desktop only.** The earlier Foundation drive still uses the simple marker. At M5 Phoenix simulates the drivetrain. AdvantageScope displays the result live or from an AdvantageKit log.
+
+1. In WPILib VS Code repeat [first drive](#first-successful-drive) steps 1–3. Leave SIM disabled while setting up the display.
+2. In AdvantageScope choose [File → Connect to Simulator](https://docs.advantagescope.org/overview/live-sources/) and select NetworkTables. Open a [3D Field](https://docs.advantagescope.org/tab-reference/3d-field/) tab. Use a fixed field camera and the field origin listed in the robot README.
+3. Drag the estimated pose onto the field as **Robot** and simulated truth as **Ghost**. Choose the same built-in model for both. Add the measured module vectors to a [Swerve tab](https://docs.advantagescope.org/tab-reference/swerve/). If data is missing, check the SIM connection and the logged field names in the robot README.
+4. Enable simulated Teleop with centered controls. Wait for **Ready**, drive forward briefly and stop. Turn a quarter turn with the right stick and stop. Push the left stick forward again. The robot should travel in the original field direction. Center the sticks and let the wheels stop. Hold D-pad up. It should now drive toward its nose. Release and wait for **Ready**.
+5. Close AdvantageScope while SIM stays running. Use the Drive view to repeat the first drive’s forward, stop, disable and rearm checks. Control should behave the same.
+6. Disable, stop SIM and open the saved log in AdvantageScope. Scrub back through the turn. The robot and ghost should nearly overlap on an ideal run. Open the separate wheel-radius test log to see the estimate pull ahead.
 
 **Before moving hardware**, follow section 7 of the [specification](2027-SystemCore-Foundation-v2.2.md). A successful build or simulation does not authorize driving. The team must test stopping and recovery on a secured chassis before floor tests.
 
