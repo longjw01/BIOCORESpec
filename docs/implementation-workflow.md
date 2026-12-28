@@ -1,6 +1,6 @@
 # Building the SystemCore drivetrain in eight milestones
 
-Use this workflow in the robot implementation project after [setup](../README.md). M0–M7 organize software work. The spec’s “First milestone” describes the eventual physical demonstration. The [SystemCore specification](../2027-SystemCore-Foundation-v2.1.md) §7 defines commissioning stages A–F, including C2. **M7 prepares the software package. Student handoff needs separate TEST-04 evidence. Only the commissioning process can authorize robot motion.**
+Use this workflow in the robot implementation project after [setup](../README.md). M0–M7 organize software work. The spec’s “First milestone” describes the eventual physical demonstration. The [SystemCore specification](../2027-SystemCore-Foundation-v2.2.md) §7 defines commissioning stages A–F, including C2. **M7 prepares the software package. Student handoff needs separate TEST-04 evidence. Only the commissioning process can authorize robot motion.**
 
 ## Choose a delivery
 
@@ -28,18 +28,23 @@ Identify the selected Commands v2 template and the existing package layout. Star
 
 Open the [already built project](../README.md#check-the-project). Use the new project for the probe or an isolated copy if it contains working code. Verify the wrapper, JDK, team 4564, SystemCore target and the [selected stack](../README.md#what-to-install). Check that Commands v2 is present and its scheduler runs exactly once per cycle. Keep the bundled design outside formatting and generation. Compare it to its source commit after building.
 
+**Migrating an older project?** Work in a separate branch or copy. Compare the build, wrapper and project settings with a fresh Beta 1 Commands v2 project. Replace old manifests and processor entries together. Preserve the team, profiles and code. Check these changes before rerunning M0.
+
+- Match the Pigeon model to the Phoenix drivetrain’s fourth type parameter, device factory, Pigeon arrangement and ID. Select the network explicitly under CAN-01. A simulated Pigeon 2 does not identify the installed gyro.
+- Use WPILib’s `SystemcoreSim` for simulated supply voltage and `RobotController.getBatteryVoltage()` for battery readings. Check the [AdvantageKit migration guide](https://github.com/Mechanical-Advantage/AdvantageKit/blob/v27.0.0-beta-1/docs/docs/whats-new/migration-guide.md). Convert `Logger.getTimestampNanos()` to the expected units and explicitly enable power distribution logging if using AdvantageKit’s PDH logger. Verify a known time interval and the selected PDH in the log.
+
 **Finish the vendor setup.** Confirm one Phoenix manifest and one AdvantageKit manifest under `vendordeps`. Follow the selected release's [AdvantageKit instructions](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/AdvantageKit.md). Use the matching SkeletonTemplate ZIP as a reference for the annotation processor, logger setup and SIM versus replay launch settings. Preserve the command template, team and target. The sample uses team 6328 and disables the simulator GUI by default. Never overwrite the project with the sample.
 
-For the Alpha 7 Groovy build, if the processor is absent, add this inside the existing `dependencies` block once. Retain the WPILib processor. Adjust the path if the installed manifest name differs.
+For the Beta 1 Groovy build, if the processor is absent, add this inside the existing `dependencies` block once. Retain the WPILib processor. Adjust the path if the installed manifest name differs.
 
 ```groovy
 def akitJson = new groovy.json.JsonSlurper().parse(file("vendordeps/AdvantageKit.json"))
-annotationProcessor "org.littletonrobotics.akit:akit-autolog:$akitJson.version"
+annotationProcessor "org.littletonrobotics.akit:akit-processor:$akitJson.version"
 ```
 
-Keep one `LoggedRobot` lifecycle with the real command scheduler. Verify generated inputs compile. Use the VS Code simulation extension selector to enable **Sim GUI** for interactive driving and disable all HAL simulation extensions during replay. Confirm the project actually starts. In the checked Alpha 7 sample, Gradle shortened `simulateJava` to `simulateExternalJava`, which prepared launch settings and exited. A successful Gradle task alone cannot demonstrate an interactive session.
+Keep one `LoggedRobot` lifecycle with the real command scheduler. Verify generated inputs compile. Use the VS Code simulation extension selector to enable **Sim GUI** for interactive driving and disable all HAL simulation extensions during replay. Confirm the project actually starts. `simulateExternalJava` prepares launch settings and exits. A successful Gradle task alone cannot demonstrate an interactive session.
 
-Record SAFE-05 feasibility under SYS-05 before choosing the production path. Identify unresolved expiration and restart behavior as a hardware hold. Use SYS-02 through SYS-05 to check official releases and run a small compatibility probe. Build, launch simulation, record and replay a log, inspect packaging and repeat the clean build offline. **Exit when** the team can reproduce the selected desktop stack, explain rejected combinations and identify exactly which target checks remain open. Record versions and results.
+Record SAFE-05 feasibility under SYS-05 before choosing the production path. Identify unresolved expiration and restart behavior as a hardware hold. Use SYS-02 through SYS-05 to check official releases and run a small compatibility probe. Build, launch simulation, record and replay a log, open it in AdvantageScope (default Beta 1 format `.wpilogxz`), inspect packaging and repeat the clean build offline. **Exit when** the team can reproduce the selected desktop stack, explain rejected combinations and identify exactly which target checks remain open. Record versions and results.
 
 ### If Gradle or Java fails before compilation
 

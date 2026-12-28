@@ -4,7 +4,7 @@ BIOCORESpec is Team 4564’s plan for building and testing the Java software tha
 
 **This repository contains the design and instructions.** The Java code, wiring assignments, measurements and test results belong in a separate robot project.
 
-[How the robot drives](docs/how-the-robot-drives.md) · [Read the robot specification](2027-SystemCore-Foundation-v2.1.md) · [Windows setup](#start-on-windows-with-vs-code) · [First drive](#first-successful-drive) · [Agent instructions](#agent-instructions)
+[How the robot drives](docs/how-the-robot-drives.md) · [Read the robot specification](2027-SystemCore-Foundation-v2.2.md) · [Windows setup](#start-on-windows-with-vs-code) · [First drive](#first-successful-drive) · [Agent instructions](#agent-instructions)
 
 **Working on the chassis?** [How to measure and calibrate](docs/measurement-guide.md) · [Fillable one-page worksheet](docs/drive-worksheet.pdf) · [Markdown worksheet](docs/drive-worksheet.md)
 
@@ -24,7 +24,7 @@ Start with the **Foundation** for a working desktop drive. Choose **Practice** w
 
 | If you want to… | Start here |
 |---|---|
-| Understand the controls or how the robot handles a fault | [Robot specification v2.1](2027-SystemCore-Foundation-v2.1.md), sections 4–6 |
+| Understand the controls or how the robot handles a fault | [Robot specification v2.2](2027-SystemCore-Foundation-v2.2.md), sections 4–6 |
 | Measure the chassis or plan the wiring | [Measurement guide](docs/measurement-guide.md) and [worksheet](docs/drive-worksheet.md) |
 | Document the robot for students and pit crew | [Robot README diagrams, debugging and pit guides](docs/coding-guidelines.md#8-leave-the-next-student-a-usable-project) |
 | Write or test robot code | [Implementation workflow](docs/implementation-workflow.md) and [coding guidelines](docs/coding-guidelines.md) |
@@ -33,20 +33,22 @@ Start with the **Foundation** for a working desktop drive. Choose **Practice** w
 
 ## Start on Windows with VS Code
 
-For a new project, install the tools, create and build the Java project, then copy the design. **Already have a robot project?** Open its root, keep its pinned versions and go to [Check the project](#check-the-project). If it already contains the design, [verify the copy](#verify-the-copy).
+For a new project, install the tools, create and build the Java project, then copy the design. **Already have a robot project?** Open its root, verify the existing build before changing pins and go to [Check the project](#check-the-project). If it already contains the design, [verify the copy](#verify-the-copy). For an alpha project, follow the [M0 migration steps](docs/implementation-workflow.md#m0--understand-the-requirements-and-check-compatibility) before targeting hardware.
 
 ### What to install
 
-**Desktop starting point · checked December 23, 2026.** Use this combination for a new development project while the [SystemCore matrix](https://github.com/wpilibsuite/SystemcoreTesting) lacks a joint Beta 1 stack. An Alpha 7 sample built with both libraries on Linux using cached dependencies. Windows simulation and the robot still need separate checks. Never change a controller image to follow this table.
+**Beta 1 development stack · checked December 28, 2026.** The [SystemCore compatibility matrix](https://github.com/wpilibsuite/SystemcoreTesting#third-party-library-compatibility-by-wpilib-version) lists both libraries for this WPILib release. A Linux desktop probe passed a clean offline build and 11 tests, including Phoenix simulation and compressed and uncompressed AdvantageKit log round trips. Still run M0 on the team laptop. Hardware checks come later.
 
 | Tool | Version and instructions |
 |---|---|
 | [Git for Windows](https://git-scm.com/download/win) | Install the current Windows release. Use Windows PowerShell 5.1 or PowerShell 7. |
-| [WPILib installer](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-7) | **2027.0.0-alpha-7** on 64-bit Windows 11. Choose the matching Windows download in the release notes, mount the ISO and run the installer. Include the supplied VS Code and Java tools. Open that WPILib VS Code. |
-| Java and Gradle | JDK **25**, GradleRIO **2027.0.0-alpha-7**, Gradle **9.4.1** via the project wrapper. No global Gradle install. |
-| [Phoenix 6](https://raw.githubusercontent.com/wpilibsuite/vendor-json-repo/main/2027_alpha7/Phoenix6-26.70.0-alpha-2.json) and [AdvantageKit](https://github.com/Mechanical-Advantage/AdvantageKit/releases/download/v27.0.0-alpha-7/AdvantageKit.json) | **26.70.0-alpha-2** and **27.0.0-alpha-7** respectively. Add these to the robot project after the starter build. |
-| [AdvantageScope](https://github.com/Mechanical-Advantage/AdvantageScope/releases/tag/v27.0.0-beta-1) | **27.0.0-beta-1** for inspecting logs. Check compatibility at M0. The first drive uses the simulation window. |
-| [Phoenix Tuner X Preview](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/CTR-Phoenix.md) | For hardware later. Match the tool and firmware to the selected Phoenix release. No devices or Driver Station install needed for desktop SIM. |
+| [WPILib installer](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.1-1.0-beta) | **2027.1-1.0-beta** on 64-bit Windows 11. Choose the matching Windows download in the release notes, mount the ISO and run the installer. Include the supplied VS Code and Java tools. Open that WPILib VS Code. |
+| Java and Gradle | JDK **25**, GradleRIO **2027.1-1.0-beta**, Gradle **9.4.1** via the project wrapper. No global Gradle install. |
+| [Phoenix 6](https://raw.githubusercontent.com/wpilibsuite/vendor-json-repo/main/2027.1-1/Phoenix6-frc2027.1-1-beta-1.json) and [AdvantageKit](https://github.com/Mechanical-Advantage/AdvantageKit/releases/download/v27.0.0-beta-1/AdvantageKit.json) | **27.0.0-beta-1** for both. Select regular Phoenix 6, without Phoenix Replay. Add these to the robot project after the starter build. |
+| [AdvantageScope](https://github.com/Mechanical-Advantage/AdvantageScope/releases/tag/v27.0.0-beta-2) | **27.0.0-beta-2** for inspecting logs. Check compatibility at M0. The first drive uses the simulation window. |
+| [Phoenix Tuner X Preview](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/CTR-Phoenix.md) | Hardware only. Use Preview **2027.0.X** with Phoenix device firmware **27.0.X**. |
+
+**Before connecting a robot**, match SystemCore OS **2027.1.x** to the actual board revision. [Image 2027.1.0-beta-release-271](https://github.com/LimelightVision/systemcore-os-public/releases/tag/limelightosr-2027.1.0-beta-release-271) is for Beta boards. Use [FIRST Driver Station 2027.1.0-beta](https://github.com/wpilibsuite/FirstDriverStation-Public/releases/tag/v2027.1.0-beta). NI Driver Station is incompatible. Skip imaging and Driver Station setup for desktop SIM.
 
 ### 1. Create the Java project
 
@@ -76,7 +78,7 @@ Get-Content .\.wpilib\wpilib_preferences.json
 
 Confirm the project root, team 4564 and **BUILD SUCCESSFUL**. Check the launcher and daemon JVMs against Java 25 for new projects or the verified pins for an existing project. An empty starter can report `test NO-SOURCE`. That means no tests ran. If a tool is missing, check the WPILib installation and reopen its VS Code.
 
-**New project only.** Press **Ctrl+Shift+P** and use **WPILib: Manage Vendor Libraries → Install new libraries (online)** for each linked JSON URL in the table. Check the versions in `vendordeps`, keep Commands v2, then rerun `.\gradlew.bat clean build`. The agent or programmer completes the [AdvantageKit setup at M0](docs/implementation-workflow.md#m0--understand-the-requirements-and-check-compatibility). A successful build alone won't make a robot move.
+**New project only.** Use the WPILib vendor dependency manager in VS Code to install the two listed libraries from the catalog or linked JSON files. Keep Commands v2. Check that all three manifests in `vendordeps` have `wpilibVersion` matching the project’s `projectVersion` (`2027.1-1`), then rerun `.\gradlew.bat clean build`. The agent or programmer completes the [AdvantageKit setup at M0](docs/implementation-workflow.md#m0--understand-the-requirements-and-check-compatibility). A successful build alone won't make a robot move.
 
 ### 2. Copy the reviewed design once
 
@@ -105,7 +107,7 @@ Once the commit matches, paste this whole block into the **same PowerShell termi
     if (Test-Path -LiteralPath $dest) { throw 'Bundle already exists. Verify it below.' }
     $archive = Join-Path ([System.IO.Path]::GetTempPath()) "biocore-$(New-Guid).zip"
     try {
-        git -C ../BIOCORESpec archive --format=zip "--output=$archive" $revision README.md 2027-SystemCore-Foundation-v2.1.md docs
+        git -C ../BIOCORESpec archive --format=zip "--output=$archive" $revision README.md 2027-SystemCore-Foundation-v2.2.md docs
         if ($LASTEXITCODE -ne 0) { throw 'Could not read the design from that commit.' }
         New-Item -ItemType Directory -Path $dest | Out-Null
         Expand-Archive -LiteralPath $archive -DestinationPath $dest
@@ -144,7 +146,7 @@ In the **robot project**, use [agent prompt 3](docs/agent-prompts.md#3-first-des
 
 **No movement?** Check SIM mode, port 0, enable state and the displayed reason. A missing Drive view means the M2 visualization or its launch settings need checking. [Turning and other controls](docs/how-the-robot-drives.md) come later.
 
-**Before moving hardware**, follow section 7 of the [specification](2027-SystemCore-Foundation-v2.1.md). A successful build or simulation does not authorize driving. The team must test stopping and recovery on a secured chassis before floor tests.
+**Before moving hardware**, follow section 7 of the [specification](2027-SystemCore-Foundation-v2.2.md). A successful build or simulation does not authorize driving. The team must test stopping and recovery on a secured chassis before floor tests.
 
 ## Agent instructions
 
