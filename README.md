@@ -148,7 +148,7 @@ In the **robot project**, use [agent prompt 3](docs/agent-prompts.md#3-first-des
 
 ### Drive in 3D at M5
 
-**Practice milestone, desktop only.** The earlier Foundation drive still uses the simple marker. At M5 Phoenix simulates the drivetrain. AdvantageScope displays the result live or from an AdvantageKit log.
+**Practice milestone, desktop only.** The Foundation drive uses the [2D Drive view](2027-SystemCore-Foundation-v2.2.md#the-2d-drive-view) with a simple motion model. Keep that view open for this exercise. At M5 Phoenix simulates the drivetrain. AdvantageScope displays the result live or from an AdvantageKit log.
 
 1. In WPILib VS Code repeat [first drive](#first-successful-drive) steps 1–3. Leave SIM disabled while setting up the display.
 2. In AdvantageScope choose [File → Connect to Simulator](https://docs.advantagescope.org/overview/live-sources/) and select NetworkTables. Open a [3D Field](https://docs.advantagescope.org/tab-reference/3d-field/) tab. Use a fixed field camera and the field origin listed in the robot README.

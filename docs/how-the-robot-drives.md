@@ -6,13 +6,13 @@ Each of our four swerve modules has one motor to turn the wheel and one to drive
 
 Follow [First successful drive](../README.md#first-successful-drive) after M2 is built. You can move forward and backward, see a marker move and test what happens when you disable. This simple model cannot predict physical stopping distance.
 
-### Read the 2D dashboard
+### Read the 2D Drive view
 
-Open the [illustrated Drive view](../2027-SystemCore-Foundation-v2.2.md#the-2d-drive-view). The grid shows distance. The triangle points toward the front of the robot. At M3 watch the tire stripes when you strafe. They show which way the wheels line up. The request tells you what Drive asked for. Simulated speed tells you how fast the model is moving. Watch those numbers separately when you disable.
+Open the [illustrated Drive view](../2027-SystemCore-Foundation-v2.2.md#the-2d-drive-view). The grid shows distance. The triangle points toward the front of the robot. The request tells you what Drive asked for. Simulated speed tells you how fast the model is moving. Watch those numbers separately when you disable.
 
 ## Try turning after Foundation
 
-Use this exercise once M3–M4 controls and simulated heading are available. M5 adds the full physics and replay checks.
+Use this exercise once M3–M4 controls and simulated heading are available. M5 adds the full physics and replay checks. Watch the tire stripes in the Drive view when you strafe or turn. They show which way each wheel lines up.
 
 1. Choose Checkout. Enable teleop with the sticks centered and the controls released. Healthy, fresh neutral input must last at least a quarter second before the robot will accept a new move.
 2. Push the left stick forward. The robot builds speed toward the Checkout limit. Use the right stick to turn while still pushing forward. The robot keeps moving in the same direction across the floor as its nose turns.
