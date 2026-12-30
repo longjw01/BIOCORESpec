@@ -14,7 +14,7 @@ Simulation needs no hardware answers. For a rectangular chassis, start with the 
 
 We’re starting with a practice chassis that has four swerve modules. Each wheel can turn and drive independently, so the robot can move sideways while rotating. With field-relative driving, pushing the stick forward keeps the robot moving in the same direction on the field as it turns.
 
-The first version covers driving, adjustable speed, position tracking and power protection. Students can start with a simple desktop simulation. The Practice milestone adds [live 3D driving in AdvantageScope](#drive-in-3d-at-m5) and AdvantageKit replay.
+The first version covers driving, adjustable speed, position tracking and power protection. Students start with a [2D Drive view and visual example](2027-SystemCore-Foundation-v2.2.md#the-2d-drive-view). The marker moves at M2, the four tires steer at M3 and fault and power information appears at M4. The Practice milestone adds [live 3D driving in AdvantageScope](#drive-in-3d-at-m5) and AdvantageKit replay.
 
 The goal is to reuse the software and tests on the competition robot. That robot will need its own measurements, calibration and safety checks. Vision, autonomous driving and other mechanisms come later.
 
@@ -136,19 +136,19 @@ In the **robot project**, use [agent prompt 3](docs/agent-prompts.md#3-first-des
 
 ### First successful drive
 
-**After M2 is implemented**, try this desktop exercise with no robot connected.
+**After M2 is implemented**, try this desktop exercise with no robot connected. The [example window](2027-SystemCore-Foundation-v2.2.md#the-2d-drive-view) shows later features too. At M2 focus on the grid, robot marker, request, speed and status.
 
 1. In the robot folder run `.\gradlew.bat test` and inspect the results under `build\reports\tests\test`. Confirm tests actually ran.
 2. Press **Ctrl+Shift+P → WPILib: Simulate Robot Code**. Choose **Sim GUI**, leave **Use Real DriverStation** off and check the program says **SIM**.
 3. In the simulator map an Xbox controller to joystick port **0**, or use the keyboard mapping in the robot project's README. Open the **Drive** view named there. Look for the robot marker, speed and the reason motion is blocked.
-4. With controls released, select **Teleop** and enable simulated control. Wait for **Ready**. Push gently forward, release, then try reverse. The marker should move in opposite directions and slow to a stop on release.
+4. With controls released, select **Teleop** and enable simulated control. Wait for **Ready**. Push gently forward, release, then try reverse. Hold each direction long enough for the grid to scroll while the robot stays visible. The marker should move in opposite directions and slow to a stop on release.
 5. Disable while driving. The drive request must go neutral immediately. Re-enable with the stick held. It must stay blocked until you center, wait for **Ready** and give a new command. Disable and stop the simulation when done.
 
 **No movement?** Check SIM mode, port 0, enable state and the displayed reason. A missing Drive view means the M2 visualization or its launch settings need checking. [Turning and other controls](docs/how-the-robot-drives.md) come later.
 
 ### Drive in 3D at M5
 
-**Practice milestone, desktop only.** The earlier Foundation drive still uses the simple marker. At M5 Phoenix simulates the drivetrain. AdvantageScope displays the result live or from an AdvantageKit log.
+**Practice milestone, desktop only.** The Foundation drive uses the [2D Drive view](2027-SystemCore-Foundation-v2.2.md#the-2d-drive-view) with a simple motion model. Keep that view open for this exercise. At M5 Phoenix simulates the drivetrain. AdvantageScope displays the result live or from an AdvantageKit log.
 
 1. In WPILib VS Code repeat [first drive](#first-successful-drive) steps 1–3. Leave SIM disabled while setting up the display.
 2. In AdvantageScope choose [File → Connect to Simulator](https://docs.advantagescope.org/overview/live-sources/) and select NetworkTables. Open a [3D Field](https://docs.advantagescope.org/tab-reference/3d-field/) tab. Use a fixed field camera and the field origin listed in the robot README.

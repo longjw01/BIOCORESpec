@@ -66,7 +66,7 @@ Implement the DEV profile, validation, concise missing-item messages and packagi
 
 ## M2 — First interactive drive
 
-Build the smallest forward and reverse path using the production binding, command, Drive gate and SIM adapter. Follow SIM-01. Keep the physics work for M5. Use raw controller values to avoid applying a library deadband twice. Map a keyboard alternative into the same simulated controller path. Never add a bypass for keyboard input.
+Build the smallest forward and reverse path using the production binding, command, Drive gate and SIM adapter. Follow SIM-01 and only the M2 row of [SIM-03](../2027-SystemCore-Foundation-v2.2.md#the-2d-drive-view). Keep detailed physics for M5. Use raw controller values to avoid applying a library deadband twice. Map a keyboard alternative into the same simulated controller path. Never add a bypass for keyboard input.
 
 1. Use a scripted clock and synthetic inputs for the [DRV-04 example](coding-guidelines.md#example-acceptance-sequence-for-systemcore-drv-04). Test interruption, held demand and later recovery. Keep incomplete DEV inhibited.
 2. Document the exact port mapping, keys, launch profile and how to open the Drive view in the robot README. Show motion from modeled state, requested versus simulated speed and the current blocking reason. Make the GUI useful without connected hardware.
@@ -80,6 +80,8 @@ Have the reader locate the binding, command, subsystem, speed setting and adapte
 
 Extend the reviewed example to all four corners. Implement §4, including heading reference, speed selection, ramping, precision, directional pad and wheel lock. Connect the real adapter behind configuration and permission checks. Leave real motion inhibited without the required evidence.
 
+**SIM-03.** Add the four-wheel view. Test a steering transition with different requested and simulated angles. Compare the same scripted run with rendering on and off, including disable and rearm.
+
 **SW-03 scheduling check.** With the WPILib scheduler and simulated outputs, start from nonzero manual demand. Schedule a command requiring only a test subsystem. Verify it executes while Drive keeps its default owner and continues driving. Then schedule an interrupting test command requiring Drive. Verify same-cycle neutral, no retained request and DRV-04 rearm before new motion after control returns. This test grants no other command drive authority. Keep the test subsystem out of production.
 
 **Exit when** automated checks demonstrate correct corner order, signs and units, field-relative commands at several headings, simultaneous inputs, combined translation and rotation limits, and ordinary stick release. Verify the ramp to zero drive with active azimuth hold. Verify D-pad ramp and immediate two-axis neutral on release. Separately test inhibition from nonzero demand. It bypasses the ramp and requests neutral on both drive and steering.
@@ -88,7 +90,7 @@ Extend the reviewed example to all four corners. Implement §4, including headin
 
 ## M4 — Complete safety, fault handling and power monitoring
 
-Implement PWR-01 through PWR-03 and the DEV planning row of PWR-04. Run the non-replay desktop tests of PWR-06 now. M5–M6 complete drive replay and stage A. Keep M0’s minimal library round trip separate. Compare healthy commands with independently expected values. Leave PWR-05 as design guidance until mechanisms exist. Use M3’s working requests to test §5 and CFG-12 under load in fake hardware. Inject stale data, a controller reset, missing permission, a failed write and brownout. Inject one failed neutral write. Verify attempts to neutralize all eight reachable motors continue despite the failure, OUTPUT_FAILED latches and old demand cannot return. Compare a lost power distribution reading with a critical drivetrain fault.
+Implement PWR-01 through PWR-03 and the DEV planning row of PWR-04. Run the non-replay desktop tests of PWR-06 now. M5–M6 complete drive replay and stage A. Keep M0’s minimal library round trip separate. Compare healthy commands with independently expected values. Leave PWR-05 as design guidance until mechanisms exist. Use M3’s working requests to test §5 and CFG-12 under load in fake hardware. Inject stale data, a controller reset, missing permission, a failed write and brownout. Inject one failed neutral write. Verify attempts to neutralize all eight reachable motors continue despite the failure, OUTPUT_FAILED latches and old demand cannot return. Compare a lost power distribution reading with a critical drivetrain fault. Check the SIM-03 display for each using these fixtures. No electrical physics model is needed yet.
 
 **Exit when** each software fault test shows the required response, driver message and recovery, including interruption and failed recovery attempts. Run the Foundation demonstration and documentation checks above. Document the independent stop mechanism or outstanding gap and C2 measurement plan. If native expiration is unresolved, mark the production design provisional and block floor use. A scheduler test cannot establish what the motors do when Java freezes.
 
@@ -96,7 +98,7 @@ Implement PWR-01 through PWR-03 and the DEV planning row of PWR-04. Run the non-
 
 Run the integrated controls and faults against the §6 simulation. Compare estimated motion with independent simulated motion. Save an AdvantageKit log from the first disabled drive evaluation through driving, interruption and recovery. Replay it without live controls or device writes.
 
-Run the [Windows 3D drive exercise](../README.md#drive-in-3d-at-m5). Document the exact NetworkTables and log fields, module order, SIM starting frame, field origin, input mapping and log location in the robot README. Use one common display transform if the viewer and SIM frames differ. Verify forward, left and positive yaw before judging drift. Keep the keyboard option usable for turning and POV. Record the interactive result separately from scripted tests.
+Retain SIM-03. Verify its displayed truth pose against the log and repeat the rendering-off comparison. Run the [Windows 3D drive exercise](../README.md#drive-in-3d-at-m5). Document the exact NetworkTables and log fields, module order, SIM starting frame, field origin, input mapping and log location in the robot README. Use one common display transform if the viewer and SIM frames differ. Verify forward, left and positive yaw before judging drift. Keep the keyboard option usable for turning and POV. Record the interactive result separately from scripted tests.
 
 **Exit when** the live 3D and playback checks pass, the replay matches TEST-01, a missing cycle is detected, the driver can identify a failed corner from the displayed reason, and desktop tests cover unavailable logging and disconnected viewers. Link the log, comparison and telemetry guide. Separate desktop timing results from target measurements.
 
