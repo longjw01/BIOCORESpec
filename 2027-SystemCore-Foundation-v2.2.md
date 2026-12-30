@@ -294,7 +294,26 @@ Recompute button edges, profile selection, shaping, reference changes, timers, p
 
 **SIM-01 • First movement at M2.** Provide an interactive desktop-only forward and reverse drive using the real binding, default command, Drive safety gate and SIM adapter. Support controller port 0 and a documented keyboard alternative through the same input path. Use a simple time-stepped motion model with synthetic geometry and separate speed and position state. Advance position from simulated speed and elapsed time. Show a labeled robot marker in a visible Drive view, simulated speed, final request, mode and Ready or blocking reason. Keep the marker in view for both directions. Never map the stick directly to the graphic, bypass rearm, open hardware or feed truth pose to an estimator.
 
-**Progression.** Expand the same path through M3–M4 to four modules, heading and fault recovery. Complete SIM-02 at M5. Earlier checks prove only the implemented scope.
+### The 2D Drive view
+
+**SIM-03 • One desktop view from first movement through Practice.** Open a 2D Drive view alongside WPILib Sim GUI without requiring AdvantageScope, an Xbox controller or hardware. A separate window is fine. Let a student see where the robot is going, which way each tire points and why motion is allowed or blocked.
+
+![Team 4564 turning on a one-meter grid. Four white stripes show individual wheel angles. A side panel compares requested and simulated speed, heading, turn rate, position and estimated power. Keyboard controls appear below.](docs/drive-view.png)
+
+*Example rendered from a desktop simulation during a turn.* The triangle marks the nose. Each white stripe shows how that tire lines up. The nose has turned 19° while manual forward remains at 0°. This example shows later features and omits the separate enable indicator required below. Its styling, key choices, dimensions, mass and readings are examples. Never copy them into a real profile.
+
+| First required | What the student sees | Check at that milestone |
+|---|---|---|
+| M2 | A labeled robot with a visible front on a scrolling grid with a distance scale. Show SIM, frame, enable state, Ready or the blocking reason, final request and simulated speed with units. Show the active keys and which window needs focus. | Run the TEST-01 first-drive checks. Drive far enough in both directions to scroll. Disable while moving. The request goes neutral immediately even if the marker coasts. |
+| M3 | Animate all four tires independently at their simulated module locations. Show heading, turn rate, position, manual forward, speed profile and effective limits. | Strafe, turn while translating, then stop and engage X-lock. Compare tire angles with simulated feedback in FL, FR, BL, BR order. Changing manual forward must leave the pose alone. |
+| M4 | Show the active fault, affected corner when known, recovery action and available power observations with units. Label estimates and mark missing or stale data explicitly. | Use the M4 fault fixtures. Compare a lost power reading with a critical module fault. Check the displayed reason, final request and recovery against the gate. |
+| M5 | Keep the 2D view alongside the SIM-02 physics and separate AdvantageScope 3D comparison. Identify the source of the displayed pose. | Repeat the first drive with AdvantageScope closed. Compare the view with its logged source in the same frame. Complete the separate M5 acceptance checks under TEST-01. |
+
+Render a consistent snapshot of simulated motion and control decisions. Keep physics, fault injection and drive permission outside the renderer. A keyboard input adapter must use the normal simulated controller path. The view must never write outputs or supply estimator inputs. Verify the same scripted inputs produce the same drive decisions with rendering disabled. Hide future fields or mark them unavailable. Leave room for later mechanisms without creating absent ones.
+
+M2 needs only the SIM-01 motion model. At M3 a simple time-stepped steering response and swerve kinematics suffice. Show simulated angles even when they differ from targets. Save detailed motor, mass, electrical and sensor modeling for M5.
+
+### Simulation physics and estimation
 
 **M5 physics.** Use Phoenix’s built-in swerve simulator for interactive driving. Advance `updateSimState` from one SIM time source with elapsed seconds and simulated supply voltage. SIM has its own labeled synthetic geometry and battery. Model steering response, wheel dynamics, chassis motion, encoder and gyro measurements, approximate current and voltage sag. Commands must not directly become measurements. Inject sensor dropout, stalls, disconnected controllers and bad configuration. Document model limitations.
 
@@ -361,6 +380,12 @@ For each new mechanism, identify shared feedback, collision clearances, stabilit
 **First milestone** — A student can start from a clean checkout, explain a motion inhibit, drive the development chassis field-relative, measure odometry error, retrieve a log and replay the driver decisions. Competition readiness requires separate evidence on the competition build.
 
 ## 9. Review traceability
+
+### v2.2 amendment for the 2D Drive view
+
+A moving marker alone cannot show students why the tires turn before the chassis changes direction. SIM-03 replaces the former **Progression** paragraph after SIM-01 with the staged view and checks above. SIM-01, SIM-02, OBS-02 and TEST-01 retain their existing obligations. The picture is a teaching aid, never acceptance evidence.
+
+**Adoption.** Keep the existing Drive view and extend it through the target milestone. Update the robot README and repeat each applicable [SIM-03 check](#the-2d-drive-view) plus the applicable TEST-01 checks. Record observed results separately from automated checks. Mark unobserved interactive checks pending. This amendment changes no motion permissions.
 
 ### v2.1 amendment for command organization and coordination
 

@@ -15,8 +15,9 @@ Use SYS-01 and SYS-05. Do not create a nested project.
 
 Read the student drive overview. Keep SAFE-03 defaults desktop-only.
 Keep Full locked. Investigate independent stop feasibility at M0.
-Build SIM-01 interactive driving at M2. Run the README first drive,
-scripted tests and complexity review before scaling. Mark unobserved
+Build SIM-01 at M2. Add the SIM-03 view and checks through the selected
+milestone. Reserve SIM-02 physics and the 3D comparison for M5.
+Run the README first drive, scripted tests and complexity review before scaling. Mark unobserved
 GUI results pending.
 
 Default to Foundation through M4. Only target Practice through M7
@@ -50,6 +51,7 @@ Never invent a measurement or approval, deploy or operate hardware.
 Read docs/biocore/ and its REVISION. Resume the requested or last recorded delivery.
 Default to Foundation when unspecified. Stop at its exit. Check actual code, tests and evidence against the last handoff.
 Preserve working code and unrelated edits. Reopen invalidated checks.
+Check the SIM-03 view through the current milestone.
 Check SW-02 organization and SW-03 ownership at the applicable milestones.
 Check DOC-01 guides and TEST-04 evidence for the current milestone.
 Finish missing work, run independent reviews and rechecks, and report
@@ -61,9 +63,9 @@ changes, evidence, remaining gaps and physical holds. Desktop only.
 ```text
 Read docs/biocore/ and its REVISION. Complete M0–M2 only on desktop.
 Verify the project root and starter build. Add the SIM-01 interactive
-forward and reverse exercise with a visible marker, actual gate, keyboard
-and controller support. Document launch and controls. Run the README
-first drive or mark interactive verification pending if unavailable.
+forward and reverse exercise with the actual gate, keyboard and controller
+support. Build only the M2 row of SIM-03. The example shows later features.
+Document launch and controls. Run the README first drive or mark interactive verification pending if unavailable.
 Show incomplete DEV blocking motion. Use synthetic inputs through the
 real bindings to demonstrate successful SIM drive, interruption, held
 stick rejection and recovery. Show adapter outputs and logged reasons.

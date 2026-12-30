@@ -6,6 +6,10 @@ Each of our four swerve modules has one motor to turn the wheel and one to drive
 
 Follow [First successful drive](../README.md#first-successful-drive) after M2 is built. You can move forward and backward, see a marker move and test what happens when you disable. This simple model cannot predict physical stopping distance.
 
+### Read the 2D dashboard
+
+Open the [illustrated Drive view](../2027-SystemCore-Foundation-v2.2.md#the-2d-drive-view). The grid shows distance. The triangle points toward the front of the robot. At M3 watch the tire stripes when you strafe. They show which way the wheels line up. The request tells you what Drive asked for. Simulated speed tells you how fast the model is moving. Watch those numbers separately when you disable.
+
 ## Try turning after Foundation
 
 Use this exercise once M3–M4 controls and simulated heading are available. M5 adds the full physics and replay checks.

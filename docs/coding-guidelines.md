@@ -194,7 +194,7 @@ The following checks are mandatory for changes to drive behavior.
 - Use the specified recovery for each cause. A heading discontinuity needs DRV-10 recovery. A missing dashboard or lost power-distribution telemetry alone must leave healthy manual drive available. Never add a universal reset button.
 - Keep disabled speed selection separate from drive arming. Enforce the reviewed CFG-12 profile limits. A successful build cannot authorize motion.
 
-Follow OBS-01 through OBS-07. Keep control independent of storage and viewers. Replay must recompute decisions from recorded inputs starting at the OBS-07 drive boundary. Compare against recorded outputs. A log with missing cycles cannot establish equivalence. At M2 show motion from the simple SIM-01 model. Expand that adapter to full SIM-02 physics at M5. Keep measurements independent of requests throughout.
+Follow OBS-01 through OBS-07. Keep control independent of storage and viewers. Replay must recompute decisions from recorded inputs starting at the OBS-07 drive boundary. Compare against recorded outputs. A log with missing cycles cannot establish equivalence. At M2 show motion from the simple SIM-01 model. Follow the [SIM-03 visual example and milestone checks](../2027-SystemCore-Foundation-v2.2.md#the-2d-drive-view). Keep rendering read-only. For example, hold the steering target fixed while the simulated wheel turns toward it. The stripe should follow the changing wheel angle. Expand that adapter to full SIM-02 physics at M5. Keep measurements independent of requests throughout.
 
 ## 6. Require independent simplicity and readability reviews
 
