@@ -298,14 +298,16 @@ Recompute button edges, profile selection, shaping, reference changes, timers, p
 
 **SIM-03 • One desktop view from first movement through Practice.** Open a 2D Drive view alongside WPILib Sim GUI without requiring AdvantageScope, an Xbox controller or hardware. A separate window is fine. Let a student see where the robot is going, which way each tire points and why motion is allowed or blocked.
 
-![Team 4564 turning on a one-meter grid. Four white stripes show individual wheel angles. A side panel compares requested and simulated speed, heading, turn rate, position and estimated power. Keyboard controls appear below.](docs/drive-view.png)
+![Teleop enabled and Ready. The arrow points 31.6 degrees left of local +X while the nose points 19 degrees left. Four white stripes show tire alignment. The turn rate is 27.4 degrees per second with a limit of 36.0.](docs/drive-view.png)
 
-*Example rendered from a desktop simulation during a turn.* The triangle marks the nose. Each white stripe shows how that tire lines up. The nose has turned 19° while manual forward remains at 0°. This example shows later features and omits the separate enable indicator required below. Its styling, key choices, dimensions, mass and readings are examples. Never copy them into a real profile.
+*Simulated turn in Checkout.* The gold arrow shows **travel now, 31.6° left of local +X**. The triangle shows where the nose points, 19.0° left of +X. The driver started straight ahead and only recently added leftward input. Position shows the total displacement from the start, 0.39 m forward and 0.02 m left. Each white stripe shows how that tire lines up.
+
+Teleop is enabled and the drive gate reports Ready. Compare the turn rate (+27.4°/s) with the Checkout limit (36.0°/s). This illustration includes later features. The style, keys, dimensions, mass and readings are examples. Never copy them into a real profile.
 
 | First required | What the student sees | Check at that milestone |
 |---|---|---|
 | M2 | A labeled robot with a visible front on a scrolling grid with a distance scale. Show SIM, frame, enable state, Ready or the blocking reason, final request and simulated speed with units. Show the active keys and which window needs focus. | Run the TEST-01 first-drive checks. Drive far enough in both directions to scroll. Disable while moving. The request goes neutral immediately even if the marker coasts. |
-| M3 | Animate all four tires independently at their simulated module locations. Show heading, turn rate, position, manual forward, speed profile and effective limits. | Strafe, turn while translating, then stop and engage X-lock. Compare tire angles with simulated feedback in FL, FR, BL, BR order. Changing manual forward must leave the pose alone. |
+| M3 | Animate all four tires independently at their simulated module locations. Show heading, turn rate, position, manual forward, speed profile and effective limits. Display turn rate and its limit in the same units. | Strafe, turn while translating, then stop and engage X-lock. Compare tire angles with simulated feedback in FL, FR, BL, BR order. Changing manual forward must leave the pose alone. |
 | M4 | Show the active fault, affected corner when known, recovery action and available power observations with units. Label estimates and mark missing or stale data explicitly. | Use the M4 fault fixtures. Compare a lost power reading with a critical module fault. Check the displayed reason, final request and recovery against the gate. |
 | M5 | Keep the 2D view alongside the SIM-02 physics and separate AdvantageScope 3D comparison. Identify the source of the displayed pose. | Repeat the first drive with AdvantageScope closed. Compare the view with its logged source in the same frame. Complete the separate M5 acceptance checks under TEST-01. |
 
